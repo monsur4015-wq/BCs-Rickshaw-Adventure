@@ -1,0 +1,572 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<title>Bangladesh Rickshaw Adventure V12.0 Landscape</title>
+<meta name="claude:search" content="A landscape 3D driving game where you pedal a Bangladeshi rickshaw through villages, tea gardens and river bridges. Use the arrow buttons to go forward, brake, reverse and steer. Crashing into a bus or truck ends the run, while coins and upgrades persist in a wallet. Pick up passengers at blue bus-stop bays, collect coins, dodge traffic and upgrade your rickshaw in the garage. Painted-rickshaw colors, day and night cycle, rain, fog and thunderstorms. English and Bangla.">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="screen-orientation" content="landscape">
+<meta name="x5-orientation" content="landscape">
+<meta name="full-screen" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<style>
+:root{--vw:1vw;--vh:1vh;--ink:#10222a;--teal:#0e3b43;--gold:#f2b705;--rose:#c2185b;--cream:#fff3d6;--panel:#10222acc;--sl:env(safe-area-inset-left,0px);--sr:env(safe-area-inset-right,0px);--st:env(safe-area-inset-top,0px);--sb:env(safe-area-inset-bottom,0px);--b:clamp(48px,calc(19*var(--vh)),72px)}
+@media (prefers-color-scheme:dark){:root{--ink:#10222a;--cream:#fff3d6}}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{margin:0;overflow:hidden;background:var(--ink);color:var(--cream);font-family:"Trebuchet MS","Noto Sans Bengali","Kalpurush",Arial,sans-serif;touch-action:none;user-select:none;-webkit-user-select:none}
+canvas{display:block}
+.panel{background:var(--panel);padding:4px 8px;border:1px solid #f2b70566;border-radius:10px;font-size:11px;line-height:1.35}
+#hud{position:fixed;top:calc(var(--st) + 6px);left:calc(var(--sl) + 8px);display:flex;gap:5px;pointer-events:none;z-index:5}
+#speed{font-size:17px;font-weight:bold;color:var(--gold);white-space:nowrap}
+#dist{white-space:nowrap}
+.bar{display:inline-block;vertical-align:middle;height:7px;width:62px;background:#ffffff25;border-radius:4px;overflow:hidden}
+.bar i{display:block;height:100%;width:100%;transition:width .15s}
+#hpb{background:#e5484d}
+#side{position:fixed;top:calc(var(--st) + 6px);right:calc(var(--sr) + 8px);display:flex;gap:5px;z-index:8}
+button{border:1px solid #f2b70588;border-radius:12px;background:#0e3b43e6;color:var(--cream);padding:10px 12px;font-weight:bold;font-size:12px;font-family:inherit}
+button:active,button.on{background:var(--rose)}
+button:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+#side button{width:32px;height:32px;padding:0;font-size:14px;border-radius:9px}
+#info{position:fixed;left:calc(var(--sl) + 8px);top:calc(var(--st) + 58px);z-index:5;display:flex;flex-direction:column;gap:4px;max-width:calc(36*var(--vw));pointer-events:none}
+#info .panel{font-size:10.5px}
+#minimap{position:fixed;right:calc(var(--sr) + 8px);top:calc(var(--st) + 46px);width:74px;height:74px;border:2px solid #f2b70599;border-radius:50%;z-index:5;background:#183d30aa}
+#controls{position:fixed;inset:0;z-index:8;pointer-events:none}
+.cb{position:absolute;width:var(--b);height:var(--b);border-radius:18px;font-size:calc(var(--b) * .45);padding:0;pointer-events:auto;touch-action:none;background:#0e3b43e0;border:2px solid #f2b705aa;line-height:1}
+#bL{left:calc(var(--sl) + 14px);bottom:calc(var(--sb) + 14px)}
+#bR{left:calc(var(--sl) + 26px + var(--b));bottom:calc(var(--sb) + 14px)}
+#bD{right:calc(var(--sr) + 14px);bottom:calc(var(--sb) + 14px);background:#a52d35f0}
+#bU{right:calc(var(--sr) + 14px);bottom:calc(var(--sb) + 24px + var(--b));background:#167a57f0}
+#hornB{right:calc(var(--sr) + 28px + var(--b));bottom:calc(var(--sb) + 14px);width:calc(var(--b) * .8);height:calc(var(--b) * .8);border-radius:50%;background:#b8860bf0;font-size:calc(var(--b) * .38)}
+#bW,#bF{width:calc(var(--b) * .8);height:calc(var(--b) * .8);border-radius:50%;font-size:calc(var(--b) * .38)}
+#bW{left:calc(var(--sl) + 14px + var(--b) * .1);bottom:calc(var(--sb) + 24px + var(--b));background:#7b1fa2f0}
+#bF{left:calc(var(--sl) + 26px + var(--b) * 1.1);bottom:calc(var(--sb) + 24px + var(--b));background:#ef6c00f0}
+.ov{position:fixed;inset:0;display:none;align-items:center;justify-content:center;background:#07111bdd;z-index:20;padding:calc(var(--st) + 6px) calc(var(--sr) + 8px) calc(var(--sb) + 6px) calc(var(--sl) + 8px)}
+.card{width:min(520px,calc(96*var(--vw)));max-height:calc(96*var(--vh));overflow:auto;background:linear-gradient(160deg,#0e3b43,#10222a);border:2px solid var(--gold);border-radius:18px;padding:14px 16px;text-align:center}
+.card.sm{width:min(300px,calc(96*var(--vw)))}
+.card.wide{display:grid;grid-template-columns:1.1fr 1fr;gap:16px;align-items:center;width:min(660px,calc(96*var(--vw)))}
+.card button{width:100%;margin-top:7px;padding:11px}
+.card.wide .r button:first-child{margin-top:0}
+.row{display:flex;gap:6px}.row button{margin-top:7px}
+h1{font-size:clamp(20px,calc(6*var(--vh)),27px);margin:0;color:var(--gold);letter-spacing:.5px}
+h2{font-size:15px;margin:3px 0 6px}
+.small{font-size:11.5px;color:#d5dde0;line-height:1.5;margin:4px 0}
+#gList{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+#sList{display:grid;grid-template-columns:1fr 1fr;gap:6px}#sList button{margin:0}
+#pop{position:fixed;left:50%;top:40%;transform:translate(-50%,-50%) scale(.8);font-size:34px;font-weight:900;color:#ffd43b;text-shadow:3px 3px 0 #c2185b,-2px -2px 0 #000;z-index:31;pointer-events:none;opacity:0;transition:opacity .15s,transform .25s;white-space:nowrap}
+#gList button{margin:0;padding:9px 6px}
+#toast{position:fixed;top:calc(var(--st) + 56px);left:50%;transform:translateX(-50%);background:var(--rose);color:#fff;padding:6px 14px;border-radius:18px;font-weight:bold;font-size:12px;z-index:30;opacity:0;transition:opacity .25s;pointer-events:none;text-align:center;max-width:calc(34*var(--vw))}
+#talk{position:fixed;bottom:calc(var(--sb) + 14px);left:50%;transform:translateX(-50%);background:var(--cream);color:var(--ink);padding:7px 14px;border-radius:16px;font-weight:bold;font-size:12px;line-height:1.35;z-index:29;opacity:0;transition:opacity .25s;pointer-events:none;text-align:center;max-width:calc(calc(100*var(--vw)) - 5 * var(--b) - 60px);border:2px solid var(--gold)}
+#rot{position:fixed;inset:0;z-index:50;background:var(--ink);display:none;flex-direction:column;align-items:center;justify-content:center;gap:12px;text-align:center;padding:24px}
+#rot .ic{font-size:64px;animation:spin 2.4s ease-in-out infinite}
+#rot button{padding:12px 22px;font-size:14px}
+@keyframes spin{0%,20%{transform:rotate(0)}60%,100%{transform:rotate(-90deg)}}
+html{overscroll-behavior:none}
+/* portrait phones: rotate the whole game 90deg so it always plays in landscape */
+html.fl body{position:fixed;top:0;left:0;width:var(--rw);height:var(--rh);transform-origin:0 0;transform:translateX(var(--rh)) rotate(90deg)}
+html.fl{--sl:env(safe-area-inset-top,0px);--sr:env(safe-area-inset-bottom,0px);--st:env(safe-area-inset-right,0px);--sb:env(safe-area-inset-left,0px)}
+</style>
+</head>
+<body>
+<div id="hud">
+ <div class="panel"><div id="speed">0 km/h</div><div id="dist">0, 0</div></div>
+ <div class="panel"><div>❤ <span class="bar"><i id="hpb"></i></span></div></div>
+ <div class="panel"><div>🪙 <span id="coins">0</span> &nbsp; ⭐ <span id="rep">0</span></div><div id="wx"></div></div>
+</div>
+<div id="side">
+ <button onclick="camSw()" aria-label="Camera">📷</button>
+ <button onclick="wxSw()" aria-label="Weather">🌦</button>
+ <button onclick="timeSw()" aria-label="Time">🌙</button>
+ <button onclick="openG()" aria-label="Garage">🔧</button>
+ <button onclick="save(true)" aria-label="Save">💾</button>
+ <button onclick="langSw()" aria-label="Language">🌐</button>
+ <button onclick="pauseG()" aria-label="Pause">Ⅱ</button>
+</div>
+<div id="info"><div class="panel" id="loc"></div><div class="panel" id="mis"></div><div class="panel" id="pas"></div></div>
+<canvas id="minimap" width="168" height="168"></canvas>
+<div id="controls">
+ <button class="cb" id="bL" aria-label="Left">◀</button>
+ <button class="cb" id="bR" aria-label="Right">▶</button>
+ <button class="cb" id="hornB" aria-label="Horn">📢</button><button class="cb" id="bW" aria-label="Wheelie">🛞</button><button class="cb" id="bF" aria-label="Flip">🌀</button>
+ <button class="cb" id="bU" aria-label="Forward">▲</button>
+ <button class="cb" id="bD" aria-label="Brake / Reverse">▼</button>
+</div>
+
+<div class="ov" id="menu" style="display:flex">
+ <div class="card wide">
+  <div class="l">
+   <h1>🇧🇩 BANGLADESH</h1><h2>RICKSHAW ADVENTURE</h2><p class="small">V14.0</p>
+   <p class="small" data-i="sub"></p>
+   <p class="small" id="wal" style="color:#ffd43b;font-weight:bold"></p>
+   <p class="small" data-i="help"></p>
+  </div>
+  <div class="r">
+   <button onclick="startG()" data-i="start"></button>
+   <div class="row"><button onclick="contG()" data-i="cont"></button><button onclick="startRace()" data-i="raceB"></button></div>
+   <div class="row"><button onclick="openG()" data-i="garage"></button><button onclick="openSt()" data-i="stBtn"></button></div>
+   <div class="row"><button onclick="openS()" data-i="settings"></button><button onclick="langSw()" data-i="langBtn"></button></div>
+  </div>
+ </div>
+</div>
+<div class="ov" id="garageO" style="z-index:25">
+ <div class="card"><h2 data-i="garage"></h2><div id="gList"></div><p class="small" id="gInfo"></p><button onclick="closeG()" data-i="close"></button></div>
+</div>
+<div class="ov" id="pauseO" style="z-index:24">
+ <div class="card sm"><h2 data-i="paused"></h2><button onclick="resumeG()" data-i="resume"></button><button onclick="openS()" data-i="settings"></button><button onclick="toMenu()" data-i="menuBtn"></button></div>
+</div>
+<div class='ov' id='goO' style='z-index:22'><div class='card sm'><h1 id='goH' style='font-size:22px'>💥 GAME OVER</h1><h2 id='goT'></h2><p class='small' id='goS'></p><button onclick='retryG()' data-i='retry'></button><div class='row'><button onclick='openG()' data-i='garage'></button><button onclick='toMenu()' data-i='menuBtn'></button></div></div></div>
+<div class='ov' id='setO' style='z-index:26'><div class='card'><h2 data-i='settings'></h2><div id='sList'></div><button onclick='closeS()' data-i='close'></button></div></div>
+<div class='ov' id='stO' style='z-index:26'><div class='card'><h2 data-i='stT'></h2><div id='stList' class='small' style='text-align:left'></div><button onclick='closeSt()' data-i='close'></button></div></div>
+<div class='ov' id='tutO' style='z-index:27'><div class='card'><h2 data-i='tutT'></h2><p class='small' data-i='tut1'></p><p class='small' data-i='tut2'></p><p class='small' data-i='tut3'></p><p class='small' data-i='tut4'></p><button onclick='closeT()' data-i='tutOk'></button></div></div>
+<div id="rot"><div class="ic">📱</div><h2 data-i="rot"></h2><button onclick="goLand()" data-i="full"></button></div>
+<div id="talk"></div><div id="pop"></div><div id="toast"></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+const $=id=>document.getElementById(id),clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),damp=(a,b,l,dt)=>a+(b-a)*(1-Math.exp(-l*dt));
+/* ---------- language ---------- */
+const T={en:{sub:"Pedal a traditional rickshaw through villages, tea gardens and river bridges.",start:"▶ New game",cont:"📂 Continue",garage:"🔧 Garage",close:"Close",resume:"Continue",menuBtn:"Main menu",langBtn:"🌐 বাংলা",paused:"Paused",help:"Steer with ◀ ▶ (or A/D). ▲ pedals forward, ▼ brakes and then reverses. Park in the blue bay beside a bus-stop shelter to pick up a passenger. Hitting a bus or truck means game over!",rot:"Please turn your phone to landscape",settings:"⚙ Settings",snd:"Sound",on:"On",off:"Off",gfx:"Graphics",bsz:"Buttons",low:"Low",mid:"Medium",high:"High",small:"Small",big:"Big",rst:"Erase everything and start over",rst2:"Sure? Tap again",wiped:"All data erased",retry:"↻ Try again",goS:"{0} m · trips {1} · 🪙 {2}",bus:"Crashed into a bus",truck:"Crashed into a truck",wal:"🪙 {0} · ⭐ {1} · {2} · 🏁 best {3} m",rk0:"Rookie",rk1:"Decent rider",rk2:"Seasoned",rk3:"City ace",rk4:"Master of the road",full:"⛶ Full screen",mc:"Mission: collect {0} more coins",md:"Mission complete! +{0} coins",board:"Passenger on board! Head to the next stop",arrive:"Arrived! +{0} coins",missed:"You missed the stop",crash:"Crash! health -{0}",near:"Near miss! +2",noCoins:"Not enough coins",max:"Max level",rep:"Repaired",saved:"Game saved",noSave:"No saved game",wreck:"Rickshaw is damaged. Repair it in the garage",tired:"Tired! Slow down and rest",w0:"☀️ Clear",w1:"🌧 Rain",w2:"🌫 Fog",w3:"⛈ Storm",stT:"Statistics",stW:"🛞 Wheelie bonus! +{0} 🪙",stF:"🌀 Rickshaw flip! +{0} 🪙",raceB:"🏁 Race",rk_1:"🥇 1st place! Champion!",rk_2:"🥈 2nd place!",rk_3:"🥉 3rd place!",raceS:"Time {0}s · best {1}s · +{2} 🪙",fine:"🚔 Police fine! -{0} 🪙",train:"Hit by a train",dmT:"🎯 Daily missions",musK:"Music",voiK:"Voice",artK:"Rickshaw art",gold:"Golden wedding",wood:"Classic wood",shopB:"☕ Tea break! Stamina restored (-3 🪙)",shopC:"🎁 The shopkeeper gave a bonus! +6 🪙",stBtn:"📊 Stats",st1:"Total distance",st2:"Trips",st3:"Best run",st4:"Coins",st5:"Upgrades",st6:"Rank",tutT:"How to play",tut1:"◀ ▶ steer · ▲ pedal · ▼ brake, hold to reverse",tut2:"Follow the yellow beam, stop beside the passenger, then drive to the green beam.",tut3:"Collect 🪙 coins and dodge potholes. Hitting a bus or truck is game over!",tut4:"🔧 Garage upgrades your rickshaw, 🌦 changes the weather (even a storm).",tutOk:"Got it!",pnone:"Look for a yellow beam: a passenger is hailing you. Stop beside them",pull:"Pull into the blue bay on the right!",pgo:"Stop in {0} m · fare {1}",upSpd:"⚙️ Speed",upStm:"💪 Stamina",repair:"🛠 Repair",own:"Owned",red:"Red",blue:"Blue",green:"Green",purple:"Purple",orange:"Orange"},
+bn:{sub:"গ্রাম, চা-বাগান আর নদীর সেতুর ওপর দিয়ে রিকশা চালাও।",start:"▶ নতুন খেলা",cont:"📂 আগের খেলা",garage:"🔧 গ্যারেজ",close:"বন্ধ",resume:"চালিয়ে যাও",menuBtn:"মূল মেনু",langBtn:"🌐 English",paused:"বিরতি",help:"◀ ▶ দিয়ে ঘোরো (বা A/D)। ▲ দিয়ে সামনে চালাও, ▼ দিয়ে ব্রেক করো, থেমে ধরে রাখলে পেছনে যাবে। বাস-স্টপের নীল জায়গায় থামলে যাত্রী ওঠে। বাস বা ট্রাকে ধাক্কা খেলে গেম ওভার!",rot:"ফোনটি আড়াআড়ি (ল্যান্ডস্কেপ) করে ঘোরাও",settings:"⚙ সেটিংস",snd:"শব্দ",on:"চালু",off:"বন্ধ",gfx:"গ্রাফিক্স",bsz:"বাটন",low:"নিম্ন",mid:"মাঝারি",high:"উচ্চ",small:"ছোট",big:"বড়",rst:"সব মুছে নতুন করে শুরু",rst2:"নিশ্চিত? আবার চাপো",wiped:"সব তথ্য মুছে গেছে",retry:"↻ আবার চেষ্টা",goS:"{0} মি · যাত্রী {1} · 🪙 {2}",bus:"বাসে ধাক্কা",truck:"ট্রাকে ধাক্কা",wal:"🪙 {0} · ⭐ {1} · {2} · 🏁 সেরা {3} মি",rk0:"নতুন চালক",rk1:"চলনসই চালক",rk2:"পাকা চালক",rk3:"শহরের সেরা",rk4:"ওস্তাদ রিকশাওয়ালা",full:"⛶ ফুলস্ক্রিন",mc:"মিশন: আর {0}টি কয়েন নাও",md:"মিশন শেষ! +{0} কয়েন",board:"যাত্রী উঠেছে! পরের স্টপে যাও",arrive:"পৌঁছে গেছ! +{0} কয়েন",missed:"স্টপ ছাড়িয়ে গেছ",crash:"ধাক্কা! স্বাস্থ্য -{0}",near:"অল্পের জন্য বাঁচলে! +2",noCoins:"কয়েন কম",max:"সর্বোচ্চ স্তর",rep:"মেরামত হয়েছে",saved:"সেভ হয়েছে",noSave:"কোনো সেভ নেই",wreck:"রিকশা ভাঙা, গ্যারেজে মেরামত করো",tired:"ক্লান্ত! ধীরে চালাও",w0:"☀️ পরিষ্কার",w1:"🌧 বৃষ্টি",w2:"🌫 কুয়াশা",w3:"⛈ কালবৈশাখী",stT:"পরিসংখ্যান",stW:"🛞 সামনের চাকা-উঁচু বোনাস! +{0} 🪙",stF:"🌀 রিকশা ডিগবাজি! +{0} 🪙",raceB:"🏁 রেস মোড",rk_1:"🥇 ১ম স্থান! চ্যাম্পিয়ন!",rk_2:"🥈 ২য় স্থান!",rk_3:"🥉 ৩য় স্থান!",raceS:"সময় {0}সে · সেরা {1}সে · +{2} 🪙",fine:"🚔 পুলিশের জরিমানা! -{0} 🪙",train:"ট্রেনের ধাক্কা",dmT:"🎯 দৈনিক মিশন",musK:"সংগীত",voiK:"কণ্ঠস্বর",artK:"রিকশা-আর্ট",gold:"সোনালি বিয়ের",wood:"কাঠের পুরনো",shopB:"☕ চা-বিরতি! সহ্যশক্তি ফিরল (-৩ 🪙)",shopC:"🎁 দোকানি বখশিশ দিল! +৬ 🪙",stBtn:"📊 হিসাব",st1:"মোট দূরত্ব",st2:"মোট যাত্রী",st3:"সেরা দৌড়",st4:"কয়েন",st5:"আপগ্রেড",st6:"পদবি",tutT:"কীভাবে খেলবে",tut1:"◀ ▶ দিয়ে ঘোরো · ▲ দিয়ে প্যাডেল · ▼ ব্রেক, ধরে রাখলে পেছনে",tut2:"হলুদ আলোর স্তম্ভ ধরে যাত্রীর পাশে থামো, তারপর সবুজ স্তম্ভের দিকে চালাও।",tut3:"🪙 কয়েন নাও, গর্ত এড়াও। বাস বা ট্রাকে ধাক্কা খেলেই গেম ওভার!",tut4:"🔧 গ্যারেজে রিকশা আপগ্রেড করো, 🌦 বাটনে আবহাওয়া (এমনকি ঝড়ও) বদলাও।",tutOk:"বুঝেছি!",pnone:"হলুদ আলোর স্তম্ভ খোঁজো, যাত্রী হাত তুলে ডাকছে। কাছে গিয়ে থামো",pull:"ডান পাশের নীল জায়গায় ঢুকে থামো!",pgo:"স্টপ {0} মি · ভাড়া {1}",upSpd:"⚙️ গতি",upStm:"💪 সহ্যশক্তি",repair:"🛠 মেরামত",own:"আছে",red:"লাল",blue:"নীল",green:"সবুজ",purple:"বেগুনি",orange:"কমলা"}};
+let lang="bn";
+const L={bn:{board:["মামা জলদি! ভাত ঠান্ডা হয়ে যাচ্ছে!","এটা রিকশা না রকেট? রকেট হলে ভালো হয়!","ভাড়া কত? ...থাক, আগে চলো!"],arrive:["বাহ! এ তো রিকশা না, Tesla!","বাকিটা রাখো, চা খেয়ো!","বেঁচে আছি! পাঁচ তারা, হার্টের জন্য এক কম।"],crashT:["আমার সিঙাড়া! আমার সিঙাড়া পড়ে গেল!","মামা, চোখ কি পকেটে?","জোরে বলেছি, উড়তে বলিনি!"],hole:["গর্ত না, এ তো সুইমিং পুল!","আমার কোমর চ্যাট ছেড়ে চলে গেছে!"],nearT:["চুল ছুঁয়ে গেল! আমার চুল!","পুরো জীবনটা চোখের সামনে এল। বোরিং ছিল।"],tiredT:["মামা হাঁপাচ্ছ কেন? আমি তো এত মোটা না!","প্যাডেল মারো! আমার দাদিও তোমার চেয়ে জোরে চালায়!"],missed:["আরে! আমার স্টপ ফেলে চলে এলে!","আমার বাসা পেছনে, ঢাকায় না!"],chat:["ওই গরু! ...না, ওটা আমার শ্বশুর।","আজ ইলিশের দাম শুনেছ?","রাস্তায় গর্ত, না গর্তে রাস্তা?","আজ পরীক্ষা ছিল। নাকি বিয়ে? ভুলে গেছি।"]}};
+const P=["হেটাস্টার দিলশান","নুসাইবা আপা","M.C. রাহাত","বউপাগল তারেক ভাই","আশরাফ মিয়া","মাদারবোর্ড রুহুল","বেছরা শাহরিয়া"],PK=["board","arrive","crashT","hole","nearT","tiredT","missed","chat"];
+const X={board:["মামা, সামনের মোড়ে ঘুরায়েন, আমি আবার ঘুমাইতেছি!","জলদি চলেন, বউ ফোন দিছে, তিনটা মিসড কল!","আজকে ইন্টারভিউ। চাকরি পাইলে দুইটা সিঙাড়া খাওয়ামু।","রিকশা না ফেরারি? ধীরে চালান, ফোনে চার্জ নাই!","মামা, ভাড়া নিয়া কিচ্ছু বলবেন না, আমি আগেই কাঁদতেছি।"],arrive:["বাহ মামা! বসের আগে অফিসে পৌঁছালাম, চাকরি এখন নিরাপদ!","ভাড়া নেন, আর এই পেঁয়াজটা বখশিশ।","আলহামদুলিল্লাহ প্রাণে বাঁচলাম, মামার রিকশা যেন বোয়িং!","পাঁচ তারা দিলাম, আর একটা চা-ও পাওনা রইল।"],crashT:["আমার ইলিশ! ইলিশের দামে ভাড়া মিলাইতে পারুম না!","মামা চশমা কি বাসায় রাইখা আসছেন?","আমার টিফিনের পরোটা মাটিতে!","দাওয়াতে যাইতেছি, শেরওয়ানিতে ধুলা! বিয়া ক্যান্সেল!"],hole:["এইডা গর্ত না, নদী! ডিঙ্গি লাগবে!","মামা, সিটবেল্ট নাই ক্যান?","আমার কোমর রিসাইকেল হইয়া গেল!"],nearT:["ওরে বাপরে! ড্রাইভার কি জেমস বন্ড?","বাসের হেলপার বলে ‘চলো চলো’, আমি বলি ‘প্রাণ ভিক্ষা চাই!’"],tiredT:["মামা কি আজকে ভাত খান নাই?","পা চালান, কচ্ছপও আমাদের ওভারটেক করছে!"],missed:["আরে আরে! আমার বাড়ি ফেলে গেলেন, এইটা কি আন্তর্জাতিক সফর?","মামা, স্টপ চেনেন না, নাকি গুগল ম্যাপ ছাড়া চলেন?"],chat:["ঢাকায় জ্যাম থাকে, এইখানে জ্যামের সাথে গরুও থাকে!","পেঁয়াজের দাম শুনছেন? রিকশার ভাড়ার চেয়ে বেশি!","রিকশার নাম ‘BC's Tesla’ কেন? ব্যাটারি কই?","আমার ফোনে চার্জ নাই, আপনার রিকশায় চার্জার আছে?","পিছনে লেখা ‘মা-বাবার দোয়া’, আমার পিছনে কি দোয়ার কেউ নাই?","মাছের বাজারে গেলাম, দাম শুইনা মাছই পালাইছে।","এই রাস্তার নাম কি ‘গর্ত সড়ক’?","বাংলাদেশ আইজ জিতলে আপনার ভাড়া ডাবল, হারলে হাফ!","শ্বশুরবাড়ি যাইতেছি, নাস্তায় নাকি বিরিয়ানি। কম ভাড়ায় গেলে বেশি খাইতে পারুম।"],street:["চা-ওয়ালা: গরম চা! গরম চা! আপনার মন গরম, চা-ও গরম!","বাসের হেলপার: ঢাকা-ঢাকা-ঢাকা! সিট ফাঁকা, মাথাও ফাঁকা!","পুলিশ: ভাই, হর্ন কম বাজান, কানের পর্দা সরকারি সম্পদ!","ফেরিওয়ালা: বাদাম! চানাচুর! খাইলে চোখে পানি আসবে, ফ্রি!","গরু: হাম্বা... (ট্রাফিকে আমারও অধিকার আছে)","রিকশাওয়ালা ভাই: দোস্ত, ওভারটেক করছো? আমি তো সিগন্যালে থামছি!","দোকানদার: চাউলের দাম পঞ্চাশ! সত্যি, মজা করি নাই!","ছাত্র: স্যার, পরীক্ষা বাতিল করেন, আমি রিকশায় আছি!","আঙ্কেল: আমাদের সময় রিকশা তিন টাকা ছিল, গর্ত ছিল না!","ভিখারি: ভাই, খুচরা নাই? আমারও নাই, চলেন একসাথে কাঁদি!"],rain:["বৃষ্টিতে ঢাকার রাস্তায় সুইমিং ক্লাস শুরু!","ছাতা আনছিলাম, বাতাসে উইড়া গেছে!"],night:["রাতে রিকশা চালান, মামা কি ভ্যাম্পায়ার?","আকাশে তারা, রাস্তায় গর্ত, হিসাব মিলাইতে পারি না!"],start:["বিসমিল্লাহ! আজকে রেকর্ড হবে, নাকি রিকশা ভাঙবে?","চলো মামা, চট্টগ্রাম থেকে সিলেট, পাঁচ মিনিটে!"],coin:["টাকা উড়তেছে, ধরো ধরো!","কয়েন পাইলাম, আজকে বিরিয়ানি ফ্রি!","রাস্তায় টাকা! মামা, এটা কি মায়াবী রাস্তা?"]};
+function say(k,...a){const nw=performance.now();if(say.t&&nw-say.t<2000)return;say.t=nw;const r=(L.bn[k]||[]).concat(X[k]||[]),pf=PK.includes(k)&&G.who?G.who+": ":"",m=pf+r[Math.floor(Math.random()*r.length)].replace(/\{(\d)\}/g,(_,i)=>a[i]),t=$("talk");t.textContent="🗣 "+m;if(G.set.voi&&window.speechSynthesis){try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(m);u.lang='bn-BD';speechSynthesis.speak(u)}catch(e){}}t.style.opacity=1;clearTimeout(say.h);say.h=setTimeout(()=>t.style.opacity=0,5000)}
+const tr=(k,...a)=>(T[lang][k]||k).replace(/\{(\d)\}/g,(_,i)=>a[i]);
+function applyLang(){document.querySelectorAll("[data-i]").forEach(e=>e.textContent=tr(e.dataset.i));document.documentElement.lang=lang==="bn"?"bn":"en";garageUI();menuUI();setUI()}
+function langSw(){lang=lang==="en"?"bn":"en";applyLang()}
+function toast(m){const t=$("toast");t.textContent=m;t.style.opacity=1;clearTimeout(toast.h);toast.h=setTimeout(()=>t.style.opacity=0,2300)}
+
+/* ---------- landscape ---------- */
+const coarse=matchMedia("(pointer:coarse)");let FL=false;
+const pq={matches:false};
+function VW(){return FL?innerHeight:innerWidth}
+function VH(){return FL?innerWidth:innerHeight}
+function orient(){
+ FL=innerHeight>innerWidth&&coarse.matches;
+ const r=document.documentElement,w=FL?innerHeight:innerWidth,h=FL?innerWidth:innerHeight;
+ r.classList.toggle("fl",FL);
+ r.style.setProperty("--rw",w+"px");r.style.setProperty("--rh",h+"px");
+ r.style.setProperty("--vw",w/100+"px");r.style.setProperty("--vh",h/100+"px")}
+orient();
+async function goLand(){
+ try{const e=document.documentElement;if(!document.fullscreenElement&&!document.webkitFullscreenElement){if(e.requestFullscreen)await e.requestFullscreen({navigationUI:"hide"});else if(e.webkitRequestFullscreen)e.webkitRequestFullscreen()}}catch(_){}
+ try{await screen.orientation.lock("landscape")}catch(_){}
+ setTimeout(()=>{if(typeof fit==="function")fit()},300)}
+/* try the real orientation lock on the first taps; if the browser refuses, the CSS rotation above keeps the game landscape */
+try{screen.orientation.lock("landscape").catch(()=>{})}catch(_){}
+let landTries=0;
+["touchend","click"].forEach(ev=>addEventListener(ev,()=>{if(landTries++<4)goLand()},{passive:true}));
+document.addEventListener("fullscreenchange",()=>setTimeout(()=>{if(typeof fit==="function")fit()},250));
+
+/* ---------- state ---------- */
+const PAINTS=[[0xc62828,0,"red"],[0x1565c0,20,"blue"],[0x16834b,20,"green"],[0x7b1fa2,30,"purple"],[0xef6c00,30,"orange"],[0xffc107,120,"gold"],[0x6d4c41,60,"wood"]];
+const G={h:0,on:false,pause:false,garage:false,z:0,x:0,speed:0,yaw:0,coins:0,rep:0,hp:100,pi:0,owned:[0],spd:0,cam:0,wx:0,wv:0,t:.2,auto:false,bump:0,cool:0,pass:null,m:{tgt:5,prog:0,lvl:0},phase:0,drive:false,brake:false,over:false,best:0,dist:0,runD:0,runT:0,run0:0,tut:0,x2:{ach:[],dec:[],art:0,dm:null,rb:0},set:{snd:1,q:2,bs:1}};
+const keys={u:0,d:0,l:0,r:0};
+const LEN=100,chunks=new Map(),pick=[],holes=[],cars=[],walkers=[],stops=[],bobs=[],shops=[],trains=[];
+function rng(a){return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+
+/* ---------- scene ---------- */
+const scene=new THREE.Scene();scene.fog=new THREE.Fog(0x8bc9e8,65,230);
+const camera=new THREE.PerspectiveCamera(62,VW()/VH(),.1,500);
+const renderer=new THREE.WebGLRenderer({antialias:false,powerPreference:"high-performance"});
+renderer.setSize(VW(),VH());let pr=Math.min(devicePixelRatio,1.5);renderer.setPixelRatio(pr);
+document.body.insertBefore(renderer.domElement,document.body.firstChild);
+const hemi=new THREE.HemisphereLight(0xffffff,0x506044,1),sun=new THREE.DirectionalLight(0xffffff,.8);
+sun.position.set(-30,60,25);scene.add(hemi,sun);
+const mat=(c,e)=>new THREE.MeshLambertMaterial(e?{color:c,emissive:e}:{color:c});
+const M={grass:mat(0x4c9b43),road:mat(0x34383b),line:mat(0xe9e2bd),soil:mat(0x80603d),tree:mat(0x247b39),leaf:mat(0x438d39),wood:mat(0x79502d),water:mat(0x258ab0),roof:mat(0x9b4634),wall:mat(0xe3c99c),yellow:mat(0xf2c230),red:mat(0xc62828),blue:mat(0x1767a5),black:mat(0x202020),white:mat(0xffffff),metal:mat(0x999999),skin:mat(0xb97c50),cloth:mat(0x274f9a),teal:mat(0x0e8a8a),rose:mat(0xc2185b),coin:mat(0xffd43b,0x664a00),cow:mat(0xb99b68),lamp:mat(0xfff2a0,0xffe066)};
+const SH=new THREE.MeshBasicMaterial({color:0,transparent:true,opacity:.3,depthWrite:false});
+const BEAM=new THREE.MeshBasicMaterial({color:0xffd43b,transparent:true,opacity:.28,depthWrite:false});
+const geo={b:new THREE.BoxGeometry(1,1,1),s:new THREE.SphereGeometry(1,8,6),c:new THREE.CylinderGeometry(1,1,1,8),t:new THREE.TorusGeometry(.48,.13,8,14),o:new THREE.CircleGeometry(1,12),w:new THREE.TorusGeometry(1,.09,8,18)};
+function mk(p,g,m,x,y,z,a,b,c){const o=new THREE.Mesh(geo[g],m);o.position.set(x,y,z);o.scale.set(a,b==null?a:b,c==null?a:c);p.add(o);return o}
+const sky=new THREE.Color(),cb=new THREE.Color(),grey=new THREE.Color(0x7a8a92);
+const KF=[[0,0xf4a261,.6],[.15,0x8bc9e8,1],[.45,0x8bc9e8,1],[.55,0xe76f51,.6],[.65,0x101b37,.2],[.9,0x101b37,.2],[1,0xf4a261,.6]];
+function skyAt(t){for(let i=0;i<KF.length-1;i++){const a=KF[i],b=KF[i+1];if(t<=b[0]){const f=(t-a[0])/(b[0]-a[0]);sky.setHex(a[1]).lerp(cb.setHex(b[1]),f);return a[2]+(b[2]-a[2])*f}}return 1}
+const starG=new THREE.BufferGeometry(),sp=[];for(let i=0;i<300;i++){const a=Math.random()*6.28,e=Math.random()*1.3+.1,r=300;sp.push(Math.cos(a)*Math.cos(e)*r,Math.sin(e)*r,Math.sin(a)*Math.cos(e)*r)}
+starG.setAttribute("position",new THREE.Float32BufferAttribute(sp,3));
+const stars=new THREE.Points(starG,new THREE.PointsMaterial({color:0xffffff,size:1.6,transparent:true,opacity:0,fog:false,depthWrite:false}));scene.add(stars);
+const rainG=new THREE.BufferGeometry(),rp=new Float32Array(1200);for(let i=0;i<400;i++){rp[i*3]=(Math.random()-.5)*40;rp[i*3+1]=Math.random()*25;rp[i*3+2]=(Math.random()-.5)*50}
+rainG.setAttribute("position",new THREE.BufferAttribute(rp,3));
+const rain=new THREE.Points(rainG,new THREE.PointsMaterial({color:0xcfe3f0,size:.18,transparent:true,opacity:.7}));rain.frustumCulled=false;rain.visible=false;scene.add(rain);
+
+/* ---------- names, shops, billboards, areas, passengers ---------- */
+const SA=[['গর্ত','Pothole'],['জ্যাম','Jam'],['ইলিশ','Hilsa'],['পেঁয়াজ','Onion'],['ঘুষখোর','Bribe-taker'],['পাগলা','Crazy'],['ঢিলা','Loose'],['ভাঙা','Broken'],['মজার','Funny'],['চা-ওয়ালা','Tea-seller'],['বিরিয়ানি','Biryani'],['গরু','Cow'],['খিচুড়ি','Khichuri'],['বৃষ্টি','Rain'],['কাদা','Mud'],['হর্ন','Horn']],SB=[['সড়ক','Road'],['গলি','Lane'],['মোড়','Junction'],['এভিনিউ','Avenue'],['পথ','Path'],['চত্বর','Square'],['বাজার রোড','Bazar Road'],['ঘাট রোড','Ghat Road']];
+const hs=(a,b)=>Math.abs(((a|0)*73856093)^((b|0)*19349663)^0x5bd1e995);
+const stName=(ax,k,l)=>{const h=hs(k,ax+7),a=SA[h%16],b=SB[Math.floor(h/16)%8];return l==='bn'?a[0]+' '+b[0]:a[1]+' '+b[1]};
+const AN=[[['পুরান ঢাকা','Old Dhaka'],['গুলশান-বনানী','Gulshan-Banani'],['মতিঝিল','Motijheel'],['চট্টগ্রাম বন্দর','Chattogram Port'],['নিউ মার্কেট','New Market'],['বাংলাবাজার','Banglabazar']],[['গ্রামের মেঠোপথ','Village Trail'],['শ্যামলী গাঁও','Shyamoli Gaon'],['হাওর পাড়','Haor Bank'],['রূপসী পল্লী','Rupashi Palli'],['নাটোর গ্রাম','Natore Village']],[['সিলেটের চা-বাগান','Sylhet Tea Gardens'],['শ্রীমঙ্গল চা-বাগান','Srimangal Tea Estate'],['মৌলভীবাজার টিলা','Moulvibazar Hills'],['জাফলং পথ','Jaflong Trail']],[['সুন্দরবনের নদী','Sundarbans River'],['ইলিশ ঘাট','Hilsa Ghat'],['মেঘনা পাড়','Meghna Bank'],['কর্ণফুলী ঘাট','Karnaphuli Ghat'],['কক্সবাজার সৈকত','Cox Bazar Beach']]];
+const areaName=(i,j,l)=>{const a=AN[(i===0&&j===0)?1:zoneOf(i,j)],n=a[hs(i>>1,j>>1)%a.length];return l==='bn'?n[0]:n[1]};
+const SO=['বিসমিল্লাহ','দাদার','ফেল-পাস','হারানো','ঢাকা','পাগলা','মামার','রহিম','করিম','গরম','আসল','নকল','সস্তা','দামি','ভাঙা'],ST=['বিরিয়ানি ঘর','চায়ের দোকান','সেলুন','ফার্মেসি','মোবাইল মেরামত','কোচিং সেন্টার','মুদি দোকান','মাছের আড়ত','পান-সিগারেট','ইলেকট্রনিক্স','কাপড় ঘর','জুতার দোকান','মিষ্টি ঘর','সাইকেল গ্যারেজ','ভাঙারি'],SG=['গরু আছে, গরু নাই','আজ নগদ, কাল বাকি','১০০% নকল, ১০০% আসল','দাদা আজ নাই','এসি নাই, বাতাস আছে','দাম কমাইছি, মান না','ফ্রি ওয়াইফাই, পাসওয়ার্ড জানি না','সন্দেহ হইলে জিগান','ভাঙা জিনিস জোড়া লাগাই','বিশ্বাস করেন, ঠকাই না'];
+const smc={};function shopMat(n,t,bg){const k=n+t+bg;if(!smc[k]){const c=document.createElement('canvas');c.width=256;c.height=64;const x=c.getContext('2d');x.fillStyle=bg;x.fillRect(0,0,256,64);x.strokeStyle='#ffd43b';x.lineWidth=3;x.strokeRect(2,2,252,60);x.fillStyle='#fff';x.textAlign='center';x.font='bold 24px Arial';x.fillText(n,128,28,240);x.fillStyle='#ffe9a8';x.font='14px Arial';x.fillText(t,128,50,240);smc[k]=new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(c)})}return smc[k]}
+const BP=[['বিরিয়ানি','গরু নাই, কিন্তু স্বাদ আছে!'],['ইলিশ তেল','মাথায় মাখলে মাছ আসে!'],['পাগলা টুথপেস্ট','দাঁত থাকলেই চলবে'],['জ্যাম-ওয়ে','বসে থাকুন, আমরা চালাই'],['সুপার ঘুম','জেগে থাকাই ভুল'],['হাওয়া এসি','জানালা খুললেই ঠান্ডা'],['রকেট রিকশা','চাঁদে যেতে ১০ টাকা'],['নকল ফোন','আসলের মতোই ভেঙে যায়'],['মজার পেঁয়াজ','কাটলে আপনি কাঁদেন, দাম নয়'],['দেশি ডাক্তার','রোগ না সারলে রোগী বদল']],BX=[['ভাতের দাম কমাতে','ভাতকে ভোট দিন'],['জ্যামে আটকে?','হেলিকপ্টার ভাড়া নিন (রিকশাসহ)'],['দাঁতের ব্যথা?','আমরাও জানি না'],['গর্ত সড়ক','আপনার কোমরের জন্য দুঃখিত'],['ঘুষ দেবেন না','ঘুষ নিতেও দেব না (দাম বেশি)'],['হর্ন বাজাবেন না','কান আছে, মাথা নেই'],['এখানে থুতু ফেলা নিষেধ','ওখানে ফেললে সমস্যা নাই'],['পরীক্ষায় ফেল?','আমাদের কোচিংয়ে পাস (টাকা দিলে)']],CL=['দাম আগে ডবল করা হয়েছে','আজই কিনুন, কাল আমরা থাকব না','১০০% গ্যারান্টি (কিসের, বলা নাই)','সীমিত অফার, সবার জন্য','বিশ্বাস করুন, আমরাও করি না','ফ্রি ডেলিভারি, ঠিকানা পেলে','মান নিশ্চিত, কার মান জানি না','পাশের দোকানের চেয়ে ১ টাকা বেশি'],ADS=[...BP,...BX,...BP.flatMap(a=>CL.map(c=>[a[0],c]))];
+const amc={};function adMat(a,bg){const k=a[0]+a[1]+bg;if(!amc[k]){const c=document.createElement('canvas');c.width=256;c.height=128;const x=c.getContext('2d');x.fillStyle=bg;x.fillRect(0,0,256,128);x.strokeStyle='#fff';x.lineWidth=4;x.strokeRect(4,4,248,120);x.fillStyle='#ffd43b';x.textAlign='center';x.font='bold 36px Arial';x.fillText(a[0],128,56,230);x.fillStyle='#fff';x.font='bold 20px Arial';x.fillText(a[1],128,94,230);amc[k]=new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(c)})}return amc[k]}
+const EV={8:['🏫 সকালের স্কুলের ভিড়!','🏫 Morning school rush!'],13:['🛒 দুপুরের বাজার জমজমাট!','🛒 Busy noon bazaar!'],17:['🚗 অফিস-ছুটির জ্যাম শুরু!','🚗 Office-hour jam begins!'],22:['🌙 রাতের রাস্তা ফাঁকা','🌙 Empty night roads']};
+const SP=[{n:'🚑 অসুস্থ রোগী',k:'c_p',mul:2.5,lim:70},{n:'💍 বর-কনে',k:'c_b',mul:1.8,lim:999},{n:'🐐 ছাগল নিয়ে লোক',k:'c_g',mul:1.4,lim:999},{n:'🎬 অভিনেতা',k:'c_a',mul:2,lim:999},{n:'🧳 ভিনদেশি ট্যুরিস্ট',k:'c_t',mul:1.6,lim:999}];PK.push('c_p','c_b','c_g','c_a','c_t');
+const fareNow=()=>{const p=G.pass,b=Math.max(10,p.f0-p.t*.4);return Math.round(p.sp&&p.t<p.sp.lim?b*p.sp.mul:b)};
+X.c_p=['উফ! পেট ব্যথা, জলদি হাসপাতাল!','মামা, দেরি করলে ডাক্তার ঘুমাইয়া যাইব!','চালান চালান, আমি ব্যথায় আছি, ভাড়ায় না!'];
+X.c_b=['আমার বিয়ে! দেরি হইলে বউ ভাইগা যাইবো!','মামা, শাড়িতে কাদা লাগলে বিয়া ক্যান্সেল!','বরযাত্রী পিছনে পইড়া আছে, আমরা ফার্স্ট!'];
+X.c_g=['ম্যা-ম্যা! (ছাগল বলছে: ভাড়া আমার না)','মামা, ছাগলটা কিছু খাইলে দায় আমার না!','ঈদের হাটে নিছি, দাম হাজার টাকা!'];
+X.c_a=['আমার নাটের শুটিং! সেলফি নিবেন?','মামা, আমি টিভিতে আসি, বখশিশ দিমু!','ক্যামেরা কই? ওহ, বাস্তব জীবন!'];
+X.c_t=['Wow! Rickshaw very colorful! How much, uncle?','Is this safe? Pothole very big!','Beautiful Bangladesh! (Please slow down)'];
+X.shop=['দোকানি: নেন মামা, গরম চা, দাম ঠান্ডা!','দোকানি: হাঁপাইছেন, বসেন, চা খান!','দোকানি: চা খান, বিল পরে দিয়েন (দিয়েন না)'];
+X.chat.push('সিলেটি: আমরার সিলেটে এমন গর্ত নাই গো, এইডা ঢাকার!','সিলেটি: কিতা কইরা, ধীরে চালাও না!','সিলেটি: আমি লন্ডনে থাকি, ভাড়া পাউন্ডে দিমু?','চাটগাঁইয়া: কী গো ভাই, এত জোরে চালাও কেরে?','চাটগাঁইয়া: আঁই মেজবান খাইয়াম, জলদি চালাও!','চাটগাঁইয়া: এই রাস্তাত গর্ত নাই, গর্তত রাস্তা!','নোয়াখালী: কি রে ভাই, এত ডরান ক্যান?','নোয়াখালী: এই রিকশা কি উড়াল দিব?','নোয়াখালী: আমরার গ্রামে রিকশা নাই, গরুর গাড়ি!','ঢাকাইয়া: ভাই ঢাকায় ছাড়া এইরকম জ্যাম কই পাইবেন?','ঢাকাইয়া: আরে মিয়া, হর্ন মারো না, মাথা ধরছে!','ঢাকাইয়া: বাপরে বাপ, রিকশা কি, এ যে রকেট!');
+X.board.push('সিলেটি: কিতা, জলদি চালাও, দেরি অই যাইতাছে!','চাটগাঁইয়া: জলদি চালাইও, মেজবানত দেরি অই যাইত!','নোয়াখালী: জলদি যান ভাই, ভাত ঠান্ডা অইয়া যাইব!');
+X.arrive.push('সিলেটি: বাহ্‌, ভালা চালাইছ! বখশিশ লও।','চাটগাঁইয়া: মজা পাইলাম! পান খাইবা?','নোয়াখালী: আলহামদুলিল্লাহ, জানে বাঁচলাম!');
+X.crashT.push('সিলেটি: আরে আরে! আমার ব্যাগ!','চাটগাঁইয়া: এ কী করিলা ভাই!','নোয়াখালী: ও মা গো, আমার কোমর!');
+function gantry(g,b,e,ax){const m=shopMat(b,e,'#0d5c3a');
+ if(ax===0){mk(g,'b',m,0,5.6,24,4,1,.12);mk(g,'b',M.metal,0,6.3,24,11.4,.12,.12);[-5.7,5.7].forEach(x=>mk(g,'c',M.metal,x,3.2,24,.12,6.4,.12))}
+ else{mk(g,'b',m,24,5.6,0,.12,1,4);mk(g,'b',M.metal,24,6.3,0,.12,.12,11.4);[-5.7,5.7].forEach(z=>mk(g,'c',M.metal,24,3.2,z,.12,6.4,.12))}}
+function decor(g,i,j,r,reg,x0,z0){const cl=['#1565c0','#c62828','#16834b','#7b1fa2','#ef6c00','#0e3b43'];
+ gantry(g,stName(0,i,'bn'),stName(0,i,'en'),0);gantry(g,stName(1,j,'bn'),stName(1,j,'en'),1);
+ for(let k=0;k<2;k++){const lz=12+k*24+r()*8,nm=SO[(r()*15)|0]+' '+ST[(r()*15)|0],tg=SG[(r()*10)|0],s=new THREE.Group();s.position.set(-10,0,lz);
+  mk(s,'b',BC[(r()*6)|0],0,1.5,0,3,3,3);mk(s,'b',M.rose,.9,3.1,0,1.7,.15,3.4);mk(s,'b',shopMat(nm,tg,cl[(r()*6)|0]),1.6,3.9,0,.1,1,4);
+  g.add(s);s.userData.name=nm;reg(s,shops,x0-10,z0+lz)}
+ const bm=adMat(ADS[(r()*ADS.length)|0],cl[(r()*6)|0]);
+ if(r()<.5){mk(g,'b',bm,10,7,8.5,7,3.5,.3);[7,13].forEach(x=>mk(g,'c',M.metal,x,3.2,8.5,.15,6.4,.15))}
+ else{mk(g,'b',bm,8.5,7,10,.3,3.5,7);[7,13].forEach(z=>mk(g,'c',M.metal,8.5,3.2,z,.15,6.4,.15))}
+ if(((i===0&&j===0)?1:zoneOf(i,j))!==3&&r()<.3)rail(g,reg,x0,z0)}
+
+/* ---------- update 3: career, race, rails, audio, decor ---------- */
+const DMS=[['৫টি যাত্রী পৌঁছাও','Deliver 5 passengers',5,40],['১৫০ কয়েন জমাও','Earn 150 coins',150,50],['১৫০০ মি চালাও','Drive 1500 m',1500,60]];
+const AC=[['ride5','প্রথম ৫ ট্রিপ','First 5 trips',()=>G.rep>=5],['ride25','ভাড়া-কিং','Fare King',()=>G.rep>=25],['rich','ধনী মামা','Rich Uncle',()=>G.coins>=500],['far','দূরপাল্লার চালক','Long Hauler',()=>G.dist>=10000],['near','বাস-বিজয়ী (১০বার অল্পের জন্য বাঁচা)','Bus Dodger',()=>(G.x2.nm||0)>=10],['hole','গর্তবিশারদ','Pothole Expert',()=>(G.x2.hh||0)>=30],['storm','ঝড়ের সাথী','Storm Rider',()=>(G.x2.sw||0)>=60],['race','রেস-চ্যাম্পিয়ন','Race Champion',()=>(G.x2.rw||0)>=1],['sp','বিশেষ যাত্রীর বন্ধু','VIP Driver',()=>(G.x2.sp||0)>=5]];
+const DECO=[['lights','🌈','রঙিন লাইট','Neon lights',60],['flag','🇧🇩','বড় পতাকা','Big flag',40],['fringe','🎀','ঝালর','Fringe',30],['tesla','⚡','Tesla ব্যাটারি','Tesla battery',150]],ARTN=[['সাদামাটা','Plain'],['ফুল','Flowers'],['মসজিদ','Mosque'],['বাঘ','Tiger'],['নদী','River']],MT=['মিস্ত্রি: গর্তে পড়লে চাকা নয়, কোমর আগে ভাঙে!','মিস্ত্রি: রাতে লাইট লাগাইলে ভূতও ভয় পায়!','মিস্ত্রি: Tesla ব্যাটারি লাগান, পা আর ব্যথা করবে না!','মিস্ত্রি: ঝালর ঝুললে যাত্রী খুশি, ভাড়া বেশি!','মিস্ত্রি: বৃষ্টিতে ধীরে, নইলে রিকশা সাঁতর কাটবে!','মিস্ত্রি: বাস আর ট্রাকের সাথে প্রেম করবেন না!','মিস্ত্রি: রেললাইনে ট্রেন আসলে দাঁড়ান, বীরত্ব দেখাবেন না!'];
+X.police=['পুলিশ: ভাই, শহরে এত জোরে কেন? জরিমানা!','পুলিশ: লাইসেন্স দেখান... রিকশার আবার লাইসেন্স?','পুলিশ: স্পিড লিমিট ১৪, আপনি রকেট!'];
+X.street.push('রেলগেটম্যান: ট্রেন আসতেছে, রিকশা না, জীবন বাঁচান!','মিষ্টিওয়ালা: রসগোল্লা! খাইলে মিষ্টি কথা বাইর হয়!','সবজিওয়ালা: আলু, পটল, বেগুন! দাম শুনলে পটল তুলবেন!','ছেলে: দাদা, ঘুড়ি কাটছে, রাস্তা ছাড়ো!','বাবা: আমার ছেলে ইঞ্জিনিয়ার হবে! (এখন টিকটক করে)','ট্রাফিক পুলিশ: হাত দেখালে থামেন, হাত নাড়লে মজা পাই!','ভ্যানওয়ালা: সাইড দেন মামা, আমি বেশি ভার টানি!','ফুচকাওয়ালা: ঝাল কম, দাম বেশি, চলবে?','কবি: আহা! বর্ষার রাস্তা, কাদার ভেতর কবিতা!');
+X.hole.push('রাস্তা না, ঝাঁকুনি মেশিন! আমার চুল দাঁড়াইয়া গেছে!','এইখানে সেতু হইব, আজ গর্ত আছে!','মামা, গর্ত মনে করাইয়া দিতেছে!','এই ঝাঁকুনিতে আমার ঘুম ভাইঙা গেল!');
+X.nearT.push('আরেকটু হইলে আমি ওপারে যাইতাম!','ইশ, সরু রেখাতেও বাঁচাইলাম!','মামা, রেস করেন, তবে জীবন বাঁচাইয়া!','বাস ড্রাইভার আমারে হাত নাড়াইল, ধন্যবাদ!');
+X.rain.push('বৃষ্টিতে ভিজা, মনে কবিতা, পকেটে ফুটা!','মামা, ছাতাও নাই, ভাগ্যও নাই!','আজকে রাস্তায় নদী, রিকশায় ডিঙ্গা!','বৃষ্টি পড়ে টাপুর টুপুর, ভাড়াও হইল ডবল!');
+X.night.push('রাতের ঢাকা, রাস্তা ফাঁকা, ভয় লাগে ছায়া দেখা!','মামা, রাতে ভূত নাই, শুধু গর্ত!','চাঁদের আলোয় রিকশা, প্রেমের গল্প শুরু!','রাতে ভাড়া ডবল, কারণ ঘুম ডবল কষ্ট!');
+X.coin.push('আহা! মালের(🪙) শব্দে মন ভরে যায়!','মামা, মাল(🪙) ধরেন, ব্যাংক বন্ধ আজ!','রাস্তায় টাকা পাওয়া, ভাগ্য নাকি পাপ?');
+X.tiredT.push('মামা, একটু বিরতি নেন, চা খান!','আপনার পা ধীরে, আমার মন দ্রুত!','দম নেন মামা, আমি দৌড়াইয়া নামিয়া যাই!');
+X.missed.push('আরে, মোড় মিস করলেন! এইটা কি ম্যাজিক ট্যুর?','মামা, জিপিএস কি আপনার চোখে?','ফিরেন ফিরেন, বাড়ি ছাড়িয়া গেলেন!');
+function pop(t){const e=$('pop');e.textContent=t;e.style.left=(35+Math.random()*30)+'%';e.style.top=(28+Math.random()*20)+'%';e.style.opacity=1;e.style.transform='translate(-50%,-50%) rotate('+(Math.random()*16-8)+'deg) scale(1.25)';clearTimeout(pop.h);pop.h=setTimeout(()=>{e.style.opacity=0},700)}
+function tick1(dt){if(G.wx===3)G.x2.sw=(G.x2.sw||0)+dt;if(G.x2.dm)G.x2.dm.p[2]+=Math.abs(G.speed)*dt;
+ if((G.tk=(G.tk||0)+dt)<1)return;G.tk=0;const d=new Date().toDateString();if(!G.x2.dm||G.x2.dm.d!==d)G.x2.dm={d,p:[0,0,0],c:[0,0,0]};const m=G.x2.dm;
+ if(G.lc!=null&&G.coins>G.lc)m.p[1]+=G.coins-G.lc;G.lc=G.coins;
+ DMS.forEach((s,i)=>{if(!m.c[i]&&m.p[i]>=s[2]){m.c[i]=1;G.coins+=s[3];G.lc+=s[3];toast('🎯 +'+s[3]+' 🪙 · '+s[lang==='bn'?0:1])}});
+ AC.forEach(a=>{if(!G.x2.ach.includes(a[0])&&a[3]()){G.x2.ach.push(a[0]);saveW();setTimeout(()=>toast('🏆 '+a[lang==='bn'?1:2]),900)}})}
+function police(dt){const ci=Math.floor(G.x/BLK),cj=Math.floor(G.z/BLK),city=((ci===0&&cj===0)?1:zoneOf(ci,cj))===0;G.pf=Math.max(0,(G.pf||0)+(city&&G.speed>14?dt:-dt*.5));if(G.pf>2.5){G.pf=0;const f=Math.min(G.coins,8);G.coins-=f;toast(tr('fine',f));say('police')}}
+function dmHTML(){const d=G.x2.dm;if(!d)return '';const ex='<div style="margin-top:6px">🏁 '+(G.x2.rb?G.x2.rb.toFixed(1)+'s':'—')+' · 🌀 '+(G.x2.sn||0)+' · ⭐5 ×'+(G.x2.s5||0)+'</div>';const hd='<div style="margin-top:8px;font-weight:bold;color:#ffd43b">';let h=hd+tr('dmT')+'</div>';DMS.forEach((m,i)=>{h+=`<div style="display:flex;justify-content:space-between;gap:10px"><span>${m[lang==='bn'?0:1]}</span><b>${d.c[i]?'✔':Math.min(m[2],Math.round(d.p[i]))+'/'+m[2]}</b></div>`});return ex+h+hd+'🏆 '+G.x2.ach.length+'/'+AC.length+'</div>'+AC.filter(a=>G.x2.ach.includes(a[0])).map(a=>`<div>🏆 ${a[lang==='bn'?1:2]}</div>`).join('')}
+function buyDec(id){const x=G.x2;if(id==='art'){if(!x.dec.includes('art')){if(!pay(50))return;x.dec.push('art')}x.art=((x.art|0)%4)+1}else if(!x.dec.includes(id)){const d=DECO.find(q=>q[0]===id);if(!pay(d[4]))return;x.dec.push(id)}applyDeco();garageUI()}
+function applyDeco(){if(!RK||!RK.userData.dc)return;const d=G.x2.dec,u=RK.userData.dc;for(const k in u)u[k].visible=d.includes(k);drawArt()}
+function drawArt(){const cv=RK.userData.cv,x=cv.getContext('2d'),a=G.x2.art|0;x.fillStyle='#0e3b43';x.fillRect(0,0,512,128);x.strokeStyle='#f2b705';x.lineWidth=9;x.strokeRect(7,7,498,114);
+ [[40,30,'#c2185b'],[472,98,'#c2185b'],[40,98,'#f2b705'],[472,30,'#f2b705']].forEach(([px,py,c])=>{x.fillStyle=c;for(let k=0;k<6;k++){x.beginPath();x.arc(px+Math.cos(k)*11,py+Math.sin(k)*11,8,0,7);x.fill()}});
+ if(a)[100,412].forEach(cx=>{if(a===1){x.fillStyle='#ff80ab';for(let k=0;k<5;k++){x.beginPath();x.arc(cx+Math.cos(k*1.26)*20,64+Math.sin(k*1.26)*20,11,0,7);x.fill()}x.fillStyle='#ffeb3b';x.beginPath();x.arc(cx,64,9,0,7);x.fill()}else if(a===2){x.fillStyle='#e0f2f1';x.fillRect(cx-22,70,44,34);x.beginPath();x.arc(cx,70,22,Math.PI,0);x.fill();x.fillRect(cx-3,34,6,16);x.fillStyle='#ffd43b';x.fillRect(cx-4,28,8,6)}else if(a===3){x.fillStyle='#ef6c00';x.fillRect(cx-26,40,52,48);x.fillStyle='#111';for(let k=0;k<4;k++)x.fillRect(cx-22+k*13,40,6,48)}else{x.strokeStyle='#40c4ff';x.lineWidth=5;for(let k=0;k<3;k++){x.beginPath();x.arc(cx-16,60+k*16,10,Math.PI,0);x.arc(cx+4,60+k*16,10,Math.PI,0);x.stroke()}}});
+ x.fillStyle='#fff';x.font='bold 50px Arial';x.textAlign='center';x.fillText("BC's Tesla",256,82);RK.userData.bdm.needsUpdate=true}
+function buildDeco(){const dc={},nw=n=>{const g=new THREE.Group();g.visible=false;RK.add(g);dc[n]=g;return g};
+ let g=nw('lights');const LC=[0xff4081,0x00e5ff,0xffeb3b,0x76ff03];for(let k=0;k<12;k++)[-1,1].forEach(s=>mk(g,'s',mat(LC[k%4],LC[k%4]),s*1.17,.45,-1.2+k*.25,.07));
+ g=nw('flag');mk(g,'c',M.metal,-1.2,3.9,1.5,.04,1.6,.04);mk(g,'b',mat(0x006a4e),-1.2,4.4,1.1,.03,.7,1.1);mk(g,'s',M.red,-1.19,4.4,1.1,.02,.2,.2);
+ g=nw('fringe');for(let x=-1.2;x<=1.2;x+=.2)mk(g,'b',Math.round(x*5)%2?M.rose:M.yellow,x,2.55,-.75,.05,.45,.05);
+ g=nw('tesla');mk(g,'b',mat(0x00b0ff,0x00b0ff),0,.5,.3,1.5,.1,2.6);mk(g,'b',M.black,0,.7,.3,1.2,.2,1.8);
+ RK.userData.dc=dc;applyDeco()}
+function rail(g,reg,x0,z0){mk(g,'b',M.metal,27,.12,29.2,66,.08,.12);mk(g,'b',M.metal,27,.12,30.8,66,.08,.12);for(let x=-6;x<=60;x+=3)mk(g,'b',M.wood,x,.06,30,.5,.06,2.4);
+ const lm=new THREE.MeshBasicMaterial({color:0x440000});[-1,1].forEach(s=>{mk(g,'c',M.metal,s*5.8,1.5,30+s*2.5,.08,3,.08);mk(g,'s',lm,s*5.8,3.1,30+s*2.5,.3)});
+ const t=new THREE.Group();mk(t,'b',mat(0x1565c0),0,1.9,0,16,2.8,2.8);mk(t,'b',M.yellow,0,3.4,0,16,.25,2.9);for(let k=-6;k<=6;k+=3)mk(t,'b',GL,k,2.3,0,2,1,2.9);mk(t,'s',M.lamp,8.1,1.2,.8,.25);mk(t,'s',M.lamp,8.1,1.2,-.8,.25);
+ t.position.set(-200,0,30);t.userData={st:0,tm:4+Math.random()*16,x:x0-200,x0,lm,w:0};g.add(t);reg(t,trains,x0+27,z0+30)}
+let raceAI=[],finG=null;const FIN=900;
+function startRace(){startG(false,true);const cl=[0x1565c0,0x7b1fa2];G.race={cd:3.5,t:0,done:0};
+ raceAI=[-3.2,3.2].map((x,i)=>{const m=new THREE.Group();mk(m,'b',mat(cl[i]),0,.9,0,1.8,.5,3);mk(m,'b',M.yellow,0,2.4,.4,1.9,.15,1.6);mk(m,'s',M.skin,0,1.9,-1,.3);[[-.9,.9],[.9,.9],[0,-1.2]].forEach(w=>mk(m,'c',M.black,w[0],.45,w[1],.45,.12,.45).rotation.z=Math.PI/2);m.position.set(x,0,-6-i*3);scene.add(m);return{m,x,z:-6-i*3,v:12.5+i*1.2,ft:null}});
+ finG=new THREE.Group();mk(finG,'b',txtMat('FINISH','#111','#ffd43b'),0,6,0,10,2.5,.3);[-5.5,5.5].forEach(x=>mk(finG,'c',M.metal,x,3,0,.25,6,.25));finG.position.set(0,0,-FIN);scene.add(finG);toast('🏁 '+tr('raceB'))}
+function retryG(){if(G.mode==='race')startRace();else startG()}
+function raceEnd(){const R=G.race;R.done=1;const rk=1+raceAI.filter(a=>a.ft!=null).length,rw=[150,80,40][rk-1]||15;G.coins+=rw;if(rk===1)G.x2.rw=(G.x2.rw||0)+1;if(!G.x2.rb||R.t<G.x2.rb)G.x2.rb=R.t;G.over=true;G.pause=true;G.drive=G.brake=false;keys.l=keys.r=0;buzz(80);bell();
+ $('goH').textContent='🏁 RACE';$('goT').textContent=tr('rk_'+rk);$('goS').textContent=tr('raceS',R.t.toFixed(1),G.x2.rb.toFixed(1),rw);saveW();menuUI();$('goO').style.display='flex'}
+let nz=null,ng=null,mt=0;const PENT=[0,2,4,7,9,12];
+function ambient(dt){if(!ac)return;if(!nz){const b=ac.createBuffer(1,ac.sampleRate*2,ac.sampleRate),d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;nz=ac.createBufferSource();nz.buffer=b;nz.loop=true;const f=ac.createBiquadFilter();f.type='lowpass';f.frequency.value=1400;ng=ac.createGain();ng.gain.value=0;nz.connect(f);f.connect(ng);ng.connect(ac.destination);nz.start()}
+ const w=G.set.snd&&!G.pause&&(G.wx===1||G.wx===3)?(G.wx===3?.09:.05):0;ng.gain.value+=(w-ng.gain.value)*Math.min(1,dt*2);
+ mt-=dt;if(mt<=0){mt=.4+Math.random()*.25;if(G.set.snd&&G.set.mus!==0&&!G.pause)tone(196*Math.pow(2,PENT[Math.floor(Math.random()*6)]/12),.5,'triangle',.02)}}
+
+/* ---------- fixes, stunts, more dialogue ---------- */
+AC.push(['stunt','স্টান্টম্যান','Stuntman',()=>(G.x2.sn||0)>=5],['five','পাঁচ-তারা চালক','Five-star Driver',()=>(G.x2.s5||0)>=5]);
+PK.push('stunt');
+X.stunt=['যাত্রী: আমি পড়ে যাব! আল্লাহ রক্ষা কর!','যাত্রী: মামা, আমি রিকশায় না, রকেটে উঠেছি?','যাত্রী: ওরে বাপরে, ডিগবাজি দিলাম!'];
+const SPK=['দাদি','ছাত্র','ব্যবসায়ী','কবি','ক্রিকেটপ্রেমী','অফিসবাবু','গৃহিণী','দোকানদার','শিক্ষক','নতুন বর'],QL=['মামা, আপনার রিকশায় এসি নাই, কিন্তু বাতাস আছে!','এই রাস্তা কি গর্তের জন্য বিখ্যাত?','রিকশা না, এ তো আমার জীবনের রোলার-কোস্টার!','আজ ভাড়া নিয়ে দরদাম করব না, প্রাণ নিয়ে করব!','ধীরে চালান, আমার দুপুরের ভাত এখনও হজম হয়নি!','মামা, হর্ন বাজালে রাস্তা খালি হয়? আমারটা তো হয় না!','এইটা কি রিকশা, নাকি ফর্মুলা ওয়ান?','পেছনে বাস, সামনে গর্ত, মাঝখানে আমি আর আমার দোয়া!','আপনার রিকশার নাম তো Tesla, চার্জ ছাড়া চলে কেমনে?','জ্যামে দাঁড়ালে আমি কবিতা লিখি, আপনি কী করেন?','আজকের আকাশটা সুন্দর, কিন্তু রাস্তাটা সুন্দর না!','মামা, একটা চা খাওয়াবেন? ভাড়ার সাথে ফ্রি!'];
+X.chat.push(...SPK.flatMap(s=>QL.map(q=>s+': '+q)));
+X.board.push('যাত্রী: মামা, বিয়ের দাওয়াত, তাড়াতাড়ি! বিরিয়ানি ঠান্ডা হবে!','যাত্রী: আজ প্রথম ডেট, রিকশা দেরি করলে সব শেষ!','যাত্রী: ছাতা নাই, বৃষ্টি আসলে আপনার ঘণ্টা বাজান!','যাত্রী: ইন্টারনেট নাই, জিপিএস আপনি, চলেন!','যাত্রী: আমার পোষা কবুতর পালিয়েছে, ধরতে সাহায্য করবেন?','যাত্রী: মামা, মোড় ঘুরলে ডান দিকে থামবেন, ভুলে বাঁয়ে না!','যাত্রী: আজ আমি রাজা, আপনি রাজার রিকশাওয়ালা!','যাত্রী: দুই টাকা কম হলে নামিয়ে দেবেন তো?');
+X.arrive.push('যাত্রী: এইটা ছিল জীবনের সেরা রিকশা রাইড!','যাত্রী: এই নিন বখশিশ, আর একটা কাহিনি ফ্রি!','যাত্রী: বাড়ি পৌঁছালাম, মা বলল চা খাও!','যাত্রী: আপনি রিকশাওয়ালা না, শিল্পী!','যাত্রী: ঠিক সময়ে পৌঁছে ম্যানেজার অবাক!','যাত্রী: আপনার রিকশা তো ফাইভ-স্টার হোটেল!','যাত্রী: নেমে গেলাম, কিন্তু হৃদয়টা রিকশায় রেখে গেলাম!','যাত্রী: কাল আবার আপনার রিকশাতেই আসব!');
+X.crashT.push('যাত্রী: আমার চশমা কই? আমার চশমা!','যাত্রী: এই ধাক্কায় আমার ফোন উড়ে গেল!','যাত্রী: মামা, ব্রেক ছিল নাকি স্বপ্নে ছিলেন?','যাত্রী: আমার টিফিনের ডিম গড়িয়ে গেল!','যাত্রী: ওরে, আমার পাঞ্জাবিতে কাদা!','যাত্রী: রিকশা না, এ তো ঢেউ-ঝুলা!','যাত্রী: আমি কি এখনো বেঁচে আছি, মামা?','যাত্রী: কান্না আসছে, কিন্তু ভাড়া কমাব না!');
+X.hole.push('ওরে মা! রাস্তায় গর্ত না,সাদিয়ার গর্ত!','মামা, এখানে সাঁতারের পুল খুলেছে!','আমার দাঁত নড়ে গেল, ডেন্টিস্ট লাগবে!','এই গর্তের নাম রাখেন "সাদিয়ার গর্ত"!');
+X.nearT.push('বাপরে! বাসের হর্ন কানে ঢুকে গেল!','আরেকটু হলে আমি টিভির খবর হতাম!','মামা, আপনি তো বোকাচোদা!','বাঁচলাম, আজ আর ফেসবুকে পোস্ট দেব না!');
+X.street.push('দোকানদার: আজকের অফার, একটা কিনলে আরেকটা দাম ডবল!','চা-ওয়ালা: চা খান, ঠান্ডা হলে ফেরত দিয়েন না!','শিশু: রিকশা দেখেছি, রিকশা দেখেছি, ঘণ্টা বাজাও!','বুড়ো চাচা: আমার সময় রিকশায় ঘোড়া জোতা ছিল!','হকার: বই, পত্রিকা, মজার গল্প! পড়লে হাসি, না পড়লে কান্না!','ঘুড়িওয়ালা: ঘুড়ি নাও, আকাশ কিনে নাও!','মুচি: জুতা সেলাই, চুল ছাঁটা না!','ডাব বিক্রেতা: ডাবের পানি, মাথা ঠান্ডা, দাম গরম!','ফেরিওয়ালা: পুরনো বই, পুরনো ফোন, পুরনো প্রেম বিক্রি আছে!','ছাত্রনেতা: ভাই, রিকশা সাপোর্ট করেন, রিকশা ভাড়া কমান!');
+function doFlip(){if(!G.on||G.pause||G.fa||(G.fcd||0)>0||Math.abs(G.speed)<6||(G.race&&G.race.cd>0))return;G.fa=1;G.fp=0;G.fm=0;G.jv=13;G.jy=.01;pop('ডিগবাজি!');buzz(40);if(G.pass){G.pass.f0*=.9;say('stunt')}}
+function stunts(dt){const a=Math.abs(G.speed);G.fcd=Math.max(0,(G.fcd||0)-dt);G.wlock=Math.max(0,(G.wlock||0)-dt);
+ const want=G.wheel&&a>4&&!G.fa&&!G.wlock;G.wh=damp(G.wh||0,want?.55:0,6,dt);
+ if(want){G.wt=(G.wt||0)+dt;G.speed=Math.min(G.speed,11);if(G.wt>8){G.wlock=2;hurt(10);G.wt=0}}
+ else if(G.wt>0){if(G.wt>1.5){const b=Math.round(G.wt*3);G.coins+=b;G.x2.sn=(G.x2.sn||0)+1;toast(tr('stW',b));pop('+'+b)}G.wt=0}
+ if(G.fa){G.fp+=dt/1.44;G.jv-=18*dt;G.jy=Math.max(0,G.jy+G.jv*dt);if(G.fp>.45&&!G.fm){G.fm=1;pop('রকেট রিকশা! 🚀')}
+  if(G.jy<=0&&G.jv<0){G.fa=0;G.jy=0;G.fx=0;const b=a>8?30:10;G.coins+=b;G.bump=.3;G.x2.sn=(G.x2.sn||0)+1;G.fcd=3;pop('ধপাস!');toast(tr('stF',b))}else G.fx=Math.min(1,G.fp)*Math.PI*2}}
+
+/* ---------- dust, splash, stats ---------- */
+const WETC=new THREE.Color(0x181c20),WHC=new THREE.Color(0xffffff),PN=40,dg=new THREE.BufferGeometry(),dp=new Float32Array(PN*3),dv=[];let dn=0;
+for(let i=0;i<PN;i++){dp[i*3+1]=-50;dv.push({l:0,x:0,y:0,z:0,vx:0,vy:0,vz:0})}
+dg.setAttribute('position',new THREE.BufferAttribute(dp,3));
+const dust=new THREE.Points(dg,new THREE.PointsMaterial({color:0xb59a6a,size:.55,transparent:true,opacity:.6,depthWrite:false}));dust.frustumCulled=false;scene.add(dust);
+function puff(dt){const wet=G.wv>.3,as=Math.abs(G.speed);dust.material.color.setHex(wet?0xcfe3f0:0xb59a6a);dust.material.size=wet?.35:.55;
+ if(G.on&&as>5&&Math.random()<dt*as*.9){const p=dv[dn++%PN],sh=Math.sin(G.h),ch=Math.cos(G.h);p.x=G.x+sh*1.8+(Math.random()-.5)*1.4;p.z=G.z+ch*1.8+(Math.random()-.5)*1.4;p.y=.15;p.vx=(Math.random()-.5)*1.5;p.vz=(Math.random()-.5)*1.5;p.vy=1+Math.random()*(wet?2.5:1.2);p.l=.7}
+ for(let i=0;i<PN;i++){const p=dv[i];if(p.l>0){p.l-=dt;p.x+=p.vx*dt;p.z+=p.vz*dt;p.y+=p.vy*dt;p.vy-=(wet?6:1.5)*dt;dp[i*3]=p.x;dp[i*3+1]=p.y;dp[i*3+2]=p.z}else dp[i*3+1]=-50}dg.attributes.position.needsUpdate=true}
+function statsUI(){$('stList').innerHTML=[['st1',(G.dist/1000).toFixed(1)+' km'],['st2',G.rep],['st3',Math.round(G.best)+' m'],['st4','🪙 '+G.coins],['st5','⚙ '+G.spd+'/5 · 🎨 '+G.owned.length+'/7'],['st6',tr('rk'+rank())]].map(r=>`<div style="display:flex;justify-content:space-between;gap:10px;padding:3px 0;border-bottom:1px solid #ffffff22"><span>${tr(r[0])}</span><b>${r[1]}</b></div>`).join('')+dmHTML()}
+function openSt(){statsUI();$('stO').style.display='flex'}
+function closeSt(){$('stO').style.display='none'}
+function closeT(){G.tut=1;G.pause=false;$('tutO').style.display='none';saveW()}
+
+/* ---------- world ---------- */
+function tree(g,x,z){const t=new THREE.Group();t.position.set(x,0,z);mk(t,"o",SH,0,.05,0,2.2,2.2,1).rotation.x=-Math.PI/2;mk(t,"c",M.wood,0,2,0,.3,4,.3);mk(t,"s",M.tree,0,4.1,0,1.8);mk(t,"s",M.leaf,-.8,4.8,.2,1.1);mk(t,"s",M.tree,.9,4.7,-.3,1.2);g.add(t)}
+function house(g,x,z){const h=new THREE.Group();h.position.set(x,0,z);mk(h,"o",SH,.4,.05,.4,4.6,4,1).rotation.x=-Math.PI/2;mk(h,"b",M.wall,0,1.6,0,6,3.2,5);mk(h,"b",M.roof,0,3.6,0,7,1,6).rotation.z=.12;mk(h,"b",M.wood,0,1,2.52,1.1,2,.15);mk(h,"b",M.blue,-1.8,2,2.52,1.2,1,.12);mk(h,"b",M.blue,1.8,2,2.52,1.2,1,.12);g.add(h)}
+const GL=mat(0x1d2f3a),TL=mat(0xff2222,0x880000);
+const tmc={};function txtMat(t,bg,fg){const k=t+bg;if(!tmc[k]){const c=document.createElement("canvas");c.width=256;c.height=64;const x=c.getContext("2d");x.fillStyle=bg;x.fillRect(0,0,256,64);x.fillStyle=fg;x.font="bold 34px Arial";x.textAlign="center";x.textBaseline="middle";x.fillText(t,128,34);tmc[k]=new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(c)})}return tmc[k]}
+function vehicle2(r,kind,lane){const c=new THREE.Group(),col=[M.blue,M.red,M.teal,M.rose][Math.floor(r()*4)],wh=(x,z,s)=>{mk(c,"c",M.black,x,s,z,s,.35,s).rotation.z=Math.PI/2;mk(c,"c",M.metal,x*1.03,s,z,s*.5,.37,s*.5).rotation.z=Math.PI/2};let L=2;
+ if(kind===0){mk(c,"b",col,0,.75,0,2.1,.8,4);mk(c,"b",col,0,1.3,.2,1.9,.5,2.2);mk(c,"b",GL,0,1.35,.2,1.95,.38,2.3);mk(c,"b",M.metal,0,.5,-2,2.1,.2,.15);mk(c,"b",M.metal,0,.5,2,2.1,.2,.15);[-1.3,1.3].forEach(z=>{wh(-1.05,z,.4);wh(1.05,z,.4)});L=2.2}
+ else if(kind===1){mk(c,"b",M.yellow,0,1.7,0,2.5,2.4,8);mk(c,"b",GL,0,2.3,0,2.55,.7,7.4);mk(c,"b",M.rose,0,1.15,0,2.55,.25,8.05);mk(c,"b",M.white,0,3,0,2.3,.15,7.6);[-2.6,2.6].forEach(z=>{wh(-1.2,z,.55);wh(1.2,z,.55)});L=4}
+ else if(kind===2){mk(c,"b",M.teal,0,.9,0,1.6,1.3,2.8);mk(c,"b",M.black,0,1.7,0,1.7,.15,2.9);for(const x of[-.8,.8])mk(c,"b",M.metal,x,1.3,0,.06,.9,2.8);[-.9,.9].forEach(z=>{wh(-.8,z,.35);wh(.8,z,.35)});L=1.7}
+ else{mk(c,"b",M.red,0,1.2,-2.4,2.3,1.8,1.6);mk(c,"b",M.yellow,0,1.5,.8,2.5,.2,5);mk(c,"b",M.rose,0,2.1,.8,2.5,1.2,5);mk(c,"b",M.teal,0,1.6,.8,2.55,.35,5.1);[-2.4,0,2.4].forEach(z=>{wh(-1.2,z,.55);wh(1.2,z,.55)});L=3.4}
+ for(const x of[-.6,.6]){mk(c,"s",M.lamp,x,.8,-L,.17);mk(c,"s",TL,x,.8,L,.14)}
+ const pl=z=>mk(c,"b",txtMat("ঢাকা মেট্রো","#fff","#111"),0,.55,z,.8,.22,.04);
+ if(kind===0){pl(-2.04);pl(2.04);for(const x of[-1.07,1.07])mk(c,"b",M.black,x,1.15,-.6,.1,.1,.22);mk(c,"b",M.black,0,.7,-2.03,1.1,.28,.05);for(const z of[-.5,.9])for(const x of[-1.06,1.06])mk(c,"b",M.black,x,.85,z,.02,.55,.03)}
+ else if(kind===1){for(const x of[-1.27,1.27])for(let z=-3;z<=3;z++)mk(c,"b",GL,x,2.3,z,.05,.6,.8);mk(c,"b",txtMat("ঢাকা–সিলেট","#111","#ffd43b"),0,2.9,-4.03,2.2,.5,.05);mk(c,"b",txtMat("লোকাল","#c2185b","#fff"),0,2.2,4.03,1.8,.5,.05);pl(4.03);for(const x of[-1.07,1.07])mk(c,"b",M.black,x,1.7,-4,.1,.1,.2)}
+ else if(kind===2){pl(1.45);mk(c,"b",M.black,0,.5,-1.43,.6,.2,.05);for(const x of[-.78,.78])mk(c,"b",M.yellow,x,1.3,0,.04,.1,2.8)}
+ else{mk(c,"b",txtMat("বেছরা শাহরিয়া","#c62828","#ffd43b"),0,2.2,3.36,2.2,.6,.05);mk(c,"b",txtMat("ওকে টাটা","#1565c0","#fff"),0,1.3,3.36,1.6,.4,.05);pl(-3.22);for(const x of[-1.28,1.28])[-.9,.8,2.5].forEach(z=>mk(c,"s",M.yellow,x,2.1,z,.05,.35,.35));mk(c,"b",GL,0,1.7,-3.2,2,.6,.05)}
+ c.rotation.y=lane>0?0:Math.PI;mk(c,"o",SH,0,.05,0,kind===1?1.8:1.5,L*1.1,1).rotation.x=-Math.PI/2;c.userData.len=L;c.userData.kind=kind;return c}
+const BLK=60,RW=10,solids=[],ZM=[0x6fa85a,0x4c9b43,0x5fae4f,0x7fae52].map(c=>mat(c)),BC=[0xcfc3b0,0xb5a58f,0xd9b99b,0x9fb3bd,0xc9a0a0,0xe3c99c].map(c=>mat(c));
+let dm;
+const zoneOf=(i,j)=>Math.abs(((i>>1)*73856093)^((j>>1)*19349663))%4;
+function hail(g,lx,lz){const s=new THREE.Group();s.position.set(lx,0,lz);const p=new THREE.Group();mk(p,"c",M.rose,0,.8,0,.25,1.2,.25);mk(p,"s",M.skin,0,1.65,0,.27);mk(p,"b",M.skin,.3,2,0,.1,.7,.1).rotation.z=-.5;s.add(p);const bm=mk(s,"c",BEAM,0,7,0,.9,14,.9);s.userData={used:false,beam:bm,person:p};g.add(s);return s}
+function build(i,j){
+ const r=rng(i*7919+j*104729+13),x0=i*BLK,z0=j*BLK,g=new THREE.Group(),ch={g,i,j,ents:[]},zn=(i===0&&j===0)?1:zoneOf(i,j);
+ g.position.set(x0,0,z0);scene.add(g);
+ const reg=(o,l,wx,wz)=>{o.userData.wx=wx;o.userData.wz=wz;l.push(o);ch.ents.push([o,l])},sol=(cx,cz,w,d)=>reg({userData:{x0:x0+cx-w/2,x1:x0+cx+w/2,z0:z0+cz-d/2,z1:z0+cz+d/2}},solids,0,0);
+ mk(g,"b",ZM[zn],BLK/2,-.35,BLK/2,BLK,.5,BLK);
+ mk(g,"b",M.road,0,-.08,BLK/2,RW,.18,BLK);mk(g,"b",M.road,BLK/2,-.08,0,BLK,.18,RW);
+ for(const k of[16,32,48]){mk(g,"b",M.line,0,.03,k,.2,.04,5);mk(g,"b",M.line,k,.03,0,5,.04,.2)}
+ for(const k of[14,38]){mk(g,"c",M.wood,6.8,3,k,.15,6,.15);mk(g,"c",M.wood,k,3,6.8,.15,6,.15);mk(g,"s",M.lamp,6.8,6.1,k,.28);mk(g,"s",M.lamp,k,6.1,6.8,.28)}
+ if(zn===0)for(let a=0;a<2;a++)for(let b=0;b<2;b++){const cx=19+a*22,cz=19+b*22,h=8+r()*22;mk(g,"b",BC[(r()*6)|0],cx,h/2,cz,15,h,15);mk(g,"b",GL,cx,h*.62,cz,15.2,h*.45,15.2);sol(cx,cz,15,15)}
+ else if(zn===1)for(let k=0;k<4;k++){const hx=15+(k%2)*28+(r()-.5)*4,hz=15+(k>>1)*28+(r()-.5)*4;house(g,hx,hz);sol(hx,hz,7,6);tree(g,hx+8,hz+1)}
+ else if(zn===2)for(let a=0;a<4;a++)for(let b=0;b<7;b++)mk(g,"s",M.leaf,14+b*5.5,.7,14+a*10,.9);
+ else{mk(g,"b",M.water,BLK/2,-.12,BLK/2,BLK-14,.1,BLK-14);const bt=mk(g,"b",M.wood,20+r()*20,.1,20+r()*20,2,.5,5);bt.userData.y=.1;reg(bt,bobs,0,0);tree(g,10,10);tree(g,50,50);tree(g,10,50)}
+ for(let k=0;k<4;k++){const al=r()<.5,a=(r()-.5)*7,b=8+r()*(BLK-16),c=mk(g,"t",M.coin,al?a:b,.9,al?b:a,1);c.userData.hit=false;reg(c,pick,x0+c.position.x,z0+c.position.z)}
+ for(let k=0;k<2;k++){const al=r()<.5,a=(r()-.5)*8,b=8+r()*(BLK-16),p=mk(g,"o",M.black,al?a:b,.05,al?b:a,.65,.65,1);p.rotation.x=-Math.PI/2;p.userData.hit=false;reg(p,holes,x0+p.position.x,z0+p.position.z)}
+ for(let k=0;k<3;k++){const p=new THREE.Group();mk(p,"c",k%2?M.rose:M.cloth,0,.8,0,.25,1.2,.25);mk(p,"s",M.skin,0,1.65,0,.27);const lx=k%2?8.5:-8.5,lz=10+r()*40;p.position.set(lx,0,lz);g.add(p);p.userData.ph=r()*6;reg(p,walkers,x0+lx,z0+lz)}
+ if(r()<.3){const a=new THREE.Group();mk(a,"b",M.cow,0,.7,0,.9,.9,1.6);mk(a,"s",M.skin,0,1.2,-.9,.38);a.position.set(9,0,10+r()*40);g.add(a);a.userData.ph=r()*6;reg(a,walkers,x0+9,z0+a.position.z)}
+ if(r()<.65){const lz=14+r()*30;reg(hail(g,7.5,lz),stops,x0+7.5,z0+lz)}
+ decor(g,i,j,r,reg,x0,z0);chunks.set(i+","+j,ch);
+}
+function spawnCar(c){const u=c.userData;u.ax=Math.random()<.5?0:1;u.dir=Math.random()<.5?1:-1;const k=Math.round((u.ax?G.z:G.x)/BLK)+((Math.random()*5|0)-2),a=(u.ax?G.x:G.z)+(Math.random()<.5?-1:1)*(60+Math.random()*80),l=k*BLK+(u.ax?-u.dir:u.dir)*2.6;
+ if(u.ax)c.position.set(a,.1,l);else c.position.set(l,.1,a);
+ c.rotation.y=u.ax?(u.dir<0?Math.PI/2:-Math.PI/2):(u.dir<0?0:Math.PI);u.v=4+Math.random()*6;u.cur=u.v;u.hold=0;u.near=0}
+function updateWorld(all){
+ const ti=Math.floor(G.x/BLK),tj=Math.floor(G.z/BLK);let n=all?99:1;
+ if(!dm){dm=mk(scene,"c",new THREE.MeshBasicMaterial({color:0x40e070,transparent:true,opacity:.3,depthWrite:false}),0,15,0,3,30,3);dm.visible=false}
+ out:for(let rd=0;rd<=2;rd++)for(let di=-rd;di<=rd;di++)for(let dj=-rd;dj<=rd;dj++){if(Math.max(Math.abs(di),Math.abs(dj))!==rd)continue;if(!chunks.has((ti+di)+","+(tj+dj))){build(ti+di,tj+dj);if(--n<=0)break out}}
+ for(const[k,c]of chunks)if(Math.max(Math.abs(c.i-ti),Math.abs(c.j-tj))>3){scene.remove(c.g);for(const[o,l]of c.ents){const q=l.indexOf(o);if(q>=0)l.splice(q,1)}chunks.delete(k)}
+ const tc=G.race?4:G.rush?18:12;while(cars.length>tc)scene.remove(cars.pop());while(cars.length<tc){const c=vehicle2(Math.random,Math.floor(Math.random()*4),1);scene.add(c);cars.push(c);spawnCar(c)}
+}
+function resetWorld(){for(const[k,c]of chunks)scene.remove(c.g);chunks.clear();cars.forEach(c=>scene.remove(c));[pick,holes,cars,walkers,stops,bobs,solids,shops,trains].forEach(l=>l.length=0)}
+
+/* ---------- rickshaw (faces -z) ---------- */
+let RK,paintMat=mat(0xc62828),legL,legR,wheels=[],head;
+function buildRickshaw(){
+ RK=new THREE.Group();
+ mk(RK,"b",paintMat,0,.85,.3,2.2,.4,3.2);mk(RK,"b",M.red,0,1.3,.75,1.7,.3,1.2);mk(RK,"b",M.red,0,1.85,1.3,1.8,.9,.2);
+ [[M.red,0],[M.yellow,.75],[M.teal,1.5]].forEach(([m,z],k)=>mk(RK,"b",m,0,3-(k===1?-.05:0),z-.3,2.7,.14,.8));
+ for(const x of[-1.2,1.2])for(const z of[-.3,1.5])mk(RK,"c",M.metal,x,2.1,z,.06,1.9,.06);
+ for(let x=-1.2;x<=1.2;x+=.4)mk(RK,"s",x*5%2?M.rose:M.yellow,x,2.75,-.7,.1);
+ const cv=document.createElement("canvas");cv.width=512;cv.height=128;const cx=cv.getContext("2d");
+ cx.fillStyle="#0e3b43";cx.fillRect(0,0,512,128);cx.strokeStyle="#f2b705";cx.lineWidth=9;cx.strokeRect(7,7,498,114);
+ [[40,30,"#c2185b"],[472,98,"#c2185b"],[40,98,"#f2b705"],[472,30,"#f2b705"]].forEach(([x,y,c])=>{cx.fillStyle=c;for(let a=0;a<6;a++){cx.beginPath();cx.arc(x+Math.cos(a)*11,y+Math.sin(a)*11,8,0,7);cx.fill()}});
+ cx.fillStyle="#fff";cx.font="bold 50px Arial";cx.textAlign="center";cx.fillText("BC's Tesla",256,82);
+ const bd=new THREE.Mesh(new THREE.BoxGeometry(2,.65,.1),new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(cv)}));bd.position.set(0,1.1,1.95);RK.add(bd);RK.userData.cv=cv;RK.userData.bdm=bd.material.map;
+ for(const[x,z,r]of[[0,-2.1,.5],[-1.15,.9,.5],[1.15,.9,.5]]){const w=mk(RK,"w",M.black,x,r,z,r);w.rotation.y=Math.PI/2;wheels.push(w);for(let k=0;k<3;k++)mk(w,"b",M.metal,0,0,0,2,.04,.04).rotation.z=k*Math.PI/3;mk(RK,"c",M.metal,x,r,z,.07,.3,.07).rotation.z=Math.PI/2}
+ mk(RK,"b",M.metal,0,1.05,-1.4,.12,.12,1.6);mk(RK,"b",M.metal,0,1.1,-2.0,.1,1.2,.1);mk(RK,"b",M.metal,0,1.7,-2.0,1.1,.08,.08);mk(RK,"s",M.yellow,.5,1.78,-2.0,.09);mk(RK,"s",M.lamp,0,1.3,-2.3,.14);
+ mk(RK,"b",M.black,0,1.3,-1.0,.5,.1,.6);
+ const D=new THREE.Group();D.position.set(0,0,-1);mk(D,"c",M.teal,0,1.75,0,.32,.9,.32);mk(D,"c",M.yellow,0,1.3,0,.42,.35,.42);head=mk(D,"s",M.skin,0,2.4,0,.26);mk(D,"b",M.white,0,2.58,0,.5,.12,.5);
+ for(const x of[-.35,.35]){const a=mk(D,"b",M.skin,x,1.8,-.45,.14,.14,.8);a.rotation.x=.25}
+ legL=new THREE.Group();legR=new THREE.Group();legL.position.set(-.2,1.2,0);legR.position.set(.2,1.2,0);
+ mk(legL,"b",M.skin,0,-.4,0,.18,.8,.18);mk(legR,"b",M.skin,0,-.4,0,.18,.8,.18);D.add(legL,legR);RK.add(D);
+ const LM=[mat(0xff4081,0xff4081),mat(0xffeb3b,0xffeb3b),mat(0x40c4ff,0x40c4ff)],GM=mat(0x006a4e);
+ for(const x of[-1,1]){mk(RK,"b",M.rose,x*1.15,1.12,.9,.14,.1,1.5);mk(RK,"b",M.yellow,x*1.12,.7,.3,.04,.1,3.1);mk(RK,"b",M.teal,x*1.12,1.0,.3,.04,.1,3.1);[-.6,.1,.8,1.5].forEach(z=>{mk(RK,"s",M.rose,x*1.13,.85,z,.04,.2,.2);mk(RK,"s",M.yellow,x*1.15,.85,z,.04,.1,.1)});mk(RK,"s",mat(0xff2222,0xff0000),x*.8,.95,1.95,.1)}
+ for(let k=0;k<9;k++)mk(RK,"s",LM[k%3],-1.3+k*.325,3.1,-.7,.07);
+ mk(RK,"c",M.metal,1.2,3.6,0,.03,1.2,.03);mk(RK,"b",GM,1.2,4.05,.05,.02,.5,.8);mk(RK,"s",M.red,1.215,4.05,.05,.03,.15,.15);
+ mk(RK,"b",M.wood,0,1.25,-2.55,.9,.3,.5);
+ const cr=new THREE.Group();cr.position.set(0,.75,-1.1);mk(cr,"b",M.metal,.12,0,0,.05,.8,.06);mk(cr,"b",M.black,.12,.4,0,.25,.07,.12);mk(cr,"b",M.black,.12,-.4,0,.25,.07,.12);RK.add(cr);RK.userData.crank=cr;
+ mk(RK,"c",M.metal,.1,.75,-1.1,.18,.05,.18).rotation.z=Math.PI/2;mk(RK,"b",M.rose,0,1.05,-2.1,.18,.08,1.2);
+ mk(RK,"b",txtMat("ঢাকা মেট্রো রি ১২৩৪","#fff","#111"),0,.55,1.98,1.3,.28,.05);
+ for(let z=-.5;z<=1.6;z+=.26)for(const x of[-1.32,1.32])mk(RK,"s",LM[(z*4|0)&1?1:0],x,2.85,z,.06);
+ mk(D,"b",M.red,.15,2.1,0,.55,.1,.45);
+ const pg=new THREE.Group();pg.position.set(0,0,.75);mk(pg,"c",M.rose,0,1.9,0,.34,.8,.34);mk(pg,"s",M.skin,0,2.5,0,.26);pg.visible=false;RK.add(pg);RK.userData.pg=pg;
+ mk(RK,"o",SH,0,.04,.2,2.1,2.6,1).rotation.x=-Math.PI/2;
+ RK.userData.lamp=new THREE.PointLight(0xfff2b0,0,32);RK.userData.lamp.position.set(0,1.6,-3.5);RK.add(RK.userData.lamp);
+ scene.add(RK);
+}
+function setPaint(){paintMat.color.setHex(PAINTS[G.pi][0])}
+
+/* ---------- audio / haptics ---------- */
+let ac=null;
+function tone(f,d,ty,v,f2){if(!ac||!G.set.snd)return;try{const o=ac.createOscillator(),g=ac.createGain();o.type=ty;o.frequency.value=f;if(f2)o.frequency.linearRampToValueAtTime(f2,ac.currentTime+d);g.gain.value=v;g.gain.linearRampToValueAtTime(0,ac.currentTime+d);o.connect(g);g.connect(ac.destination);o.start();o.stop(ac.currentTime+d)}catch(e){}}
+const buzz=n=>{try{navigator.vibrate&&navigator.vibrate(n)}catch(e){}};
+function horn(){ac=ac||new(window.AudioContext||window.webkitAudioContext)();if(!G.set.snd)return;const t=ac.currentTime,o1=ac.createOscillator(),o2=ac.createOscillator(),f=ac.createBiquadFilter(),g=ac.createGain();o1.type=o2.type='sawtooth';o1.frequency.value=370;o2.frequency.value=466;f.type='lowpass';f.frequency.value=1700;f.Q.value=2;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.16,t+.03);g.gain.setValueAtTime(.16,t+.3);g.gain.exponentialRampToValueAtTime(.001,t+.45);o1.connect(f);o2.connect(f);f.connect(g);g.connect(ac.destination);o1.start(t);o2.start(t);o1.stop(t+.5);o2.stop(t+.5)}
+const bell=()=>{tone(1500,.3,"sine",.06);setTimeout(()=>tone(1500,.3,"sine",.05),140)};
+
+/* ---------- save (same storage key and fields as before) ---------- */
+function save(show){try{localStorage.setItem("rickshawV10",JSON.stringify({x:G.x,h:G.h,z:G.z,coins:G.coins,rep:G.rep,hp:G.hp,pi:G.pi,owned:G.owned,spd:G.spd,m:G.m,t:G.t,lang}));if(show)toast(tr("saved"))}catch(e){}}
+function readSave(){try{return JSON.parse(localStorage.getItem("rickshawV10"))}catch(e){return null}}
+function contG(){const d=readSave();if(!d){toast(tr("noSave"));return}
+ Object.assign(G,{x:+d.x||0,h:+d.h||0,z:+d.z||0,hp:+d.hp||100,m:d.m||G.m,t:+d.t||.2});startG(true)}
+
+/* ---------- wallet, settings, game over ---------- */
+const WK='rickshawW1',prMax=()=>[.75,1.1,1.5][G.set.q];
+function saveW(){try{localStorage.setItem(WK,JSON.stringify({coins:G.coins,rep:G.rep,pi:G.pi,owned:G.owned,spd:G.spd,best:G.best,dist:Math.round(G.dist),tut:G.tut,set:G.set,x2:G.x2,lang}))}catch(e){}}
+function loadW(){let d=null;try{d=JSON.parse(localStorage.getItem(WK))}catch(e){}const mig=!d;if(mig)d=readSave();if(d){Object.assign(G,{coins:+d.coins||0,rep:+d.rep||0,pi:+d.pi||0,owned:Array.isArray(d.owned)?d.owned:[0],spd:+d.spd||0,best:+d.best||0,dist:+d.dist||0,tut:+d.tut||0});if(d.set)Object.assign(G.set,d.set);if(d.x2)Object.assign(G.x2,d.x2);if(d.lang)lang=d.lang;if(mig)saveW()}}
+const rank=()=>[0,5,15,30,60].filter(v=>G.rep>=v).length-1;
+function menuUI(){$('wal').textContent=tr('wal',G.coins,G.rep,tr('rk'+rank()),Math.round(G.best))}
+function applySet(){const s=[.85,1,1.2][G.set.bs];document.documentElement.style.setProperty('--b','clamp('+48*s+'px,calc('+19*s+'*var(--vh)),'+72*s+'px)');pr=Math.min(devicePixelRatio,prMax());renderer.setPixelRatio(pr)}
+function openS(){$('setO').style.display='flex';setUI()}
+function closeS(){$('setO').style.display='none'}
+function setUI(){const s=G.set;$('sList').innerHTML=`<button onclick="setOpt('snd')">🔊 ${tr('snd')}: ${s.snd?tr('on'):tr('off')}</button><button onclick="setOpt('mus')">🎵 ${tr('musK')}: ${s.mus===0?tr('off'):tr('on')}</button><button onclick="setOpt('voi')">🗣 ${tr('voiK')}: ${s.voi?tr('on'):tr('off')}</button><button onclick="setOpt('q')">🎨 ${tr('gfx')}: ${tr(['low','mid','high'][s.q])}</button><button onclick="setOpt('bs')">🎮 ${tr('bsz')}: ${tr(['small','mid','big'][s.bs])}</button><button id="rst" onclick="resetAll()">🗑 ${tr('rst')}</button>`}
+function setOpt(k){const s=G.set;if(k==='snd'||k==='mus')s[k]=s[k]===0?1:0;else if(k==='voi')s.voi=s.voi?0:1;else s[k]=(s[k]+1)%3;applySet();saveW();setUI()}
+function resetAll(){const b=$('rst');if(!resetAll.c){resetAll.c=1;b.textContent='⚠ '+tr('rst2');setTimeout(()=>{resetAll.c=0;setUI()},4000);return}resetAll.c=0;try{localStorage.removeItem(WK);localStorage.removeItem('rickshawV10')}catch(e){}Object.assign(G,{coins:0,rep:0,pi:0,owned:[0],spd:0,best:0,dist:0,tut:0,x2:{ach:[],dec:[],art:0,dm:null,rb:0}});applyDeco();setPaint();saveW();setUI();menuUI();toast(tr('wiped'))}
+const GOT={1:['মামা, বাসের সঙ্গে কুস্তি করে লাভ নাই!','বাস বলল: সরি, আমি দেখি নাই!','রিকশা এখন ফোল্ডিং চেয়ার!'],3:['ট্রাকের সঙ্গে প্রেম? ব্রেক-আপ হয়ে গেল!','রিকশা এখন ভাঙিগেছে, যাইহোক ভাঙারি বেছিয়া বোট খাইমু!','ট্রাক বলল: ‘হর্ন প্লিজ’ লেখা ছিল তো!']};
+function gameOver(k){if(G.over)return;G.over=true;G.pause=true;G.drive=G.brake=false;keys.l=keys.r=0;G.pass=null;if(dm)dm.visible=false;G.best=Math.max(G.best,Math.round(G.runD));buzz([120,60,200]);tone(70,.6,'sawtooth',.12,30);const a=GOT[k]||(k===5?['ট্রেন বলল: ছুক ছুক, সরে দাঁড়াও!','রিকশা এখন রেললাইনের শো-পিস!','লেভেল ক্রসিংয়ে থামো, জীবন বাঁচাও!']:GOT[3]);$('goH').textContent='💥 GAME OVER';$('goT').textContent=a[Math.floor(Math.random()*a.length)];$('goS').textContent=tr(k===1?'bus':k===5?'train':'truck')+' · '+tr('goS',Math.round(G.runD),G.runT,G.coins);G.hp=100;G.speed=0;save();saveW();menuUI();$('goO').style.display='flex'}
+
+/* ---------- game flow ---------- */
+function startG(keep,rc){
+ if(!keep){Object.assign(G,{hp:100,m:{tgt:5,prog:0,lvl:0}})}
+ Object.assign(G,{speed:0,pass:null,bump:0,cool:0,on:true,pause:false,over:false,runD:0,runT:0,run0:G.coins,race:null,jy:0,fa:0,fx:0,wh:0,wheel:false,mode:rc?'race':'free'});if(!keep){G.x=0;G.z=0;G.h=0}
+ raceAI.forEach(a=>scene.remove(a.m));raceAI=[];if(finG){scene.remove(finG);finG=null}resetWorld();setPaint();updateWorld(true);$("menu").style.display="none";$("pauseO").style.display="none";$("goO").style.display="none";if(!G.tut){G.pause=true;$('tutO').style.display='flex'}setTimeout(()=>say("start"),900);ac=ac||new(window.AudioContext||window.webkitAudioContext)();goLand()
+}
+function pauseG(){if(!G.on)return;G.pause=true;G.drive=G.brake=false;keys.l=keys.r=0;saveW();$("pauseO").style.display="flex"}
+function resumeG(){G.pause=false;$("pauseO").style.display="none"}
+function toMenu(){save();saveW();$("goO").style.display="none";menuUI();G.on=false;G.pause=false;$("pauseO").style.display="none";$("menu").style.display="flex"}
+function openG(){G.tipI=Math.floor(Math.random()*8);G.garage=true;$("garageO").style.display="flex";garageUI()}
+function closeG(){menuUI();G.garage=false;$("garageO").style.display="none"}
+const upCost=l=>40+l*30,repCost=()=>Math.ceil((100-G.hp)/2);
+function garageUI(){let h="";
+ PAINTS.forEach((p,i)=>{const o=G.owned.includes(i);h+=`<button onclick="buyPaint(${i})">${G.pi===i?"✔ ":""}🎨 ${tr(p[2])} — ${o?tr("own"):p[1]+" 🪙"}</button>`});
+ h+=`<button onclick="buyUp('spd')">${tr("upSpd")} ${G.spd}/5 — ${G.spd>=5?tr("max"):upCost(G.spd)+" 🪙"}</button>`;
+ h+=`<button onclick="repair()">${tr("repair")} — ${repCost()} 🪙</button>`;
+ DECO.forEach(d=>{const o=G.x2.dec.includes(d[0]);h+=`<button onclick="buyDec('${d[0]}')">${d[1]} ${d[lang==='bn'?2:3]} — ${o?tr('own'):d[4]+' 🪙'}</button>`});
+ h+=`<button onclick="buyDec('art')">🖼 ${tr('artK')}: ${ARTN[G.x2.art|0][lang==='bn'?0:1]}${G.x2.dec.includes('art')?'':' — 50 🪙'}</button>`;
+ $("gList").innerHTML=h;$("gInfo").textContent="🪙 "+G.coins+" · ❤ "+Math.round(G.hp)+"%"+" · 🔧 "+MT[(G.tipI||0)%MT.length];saveW()}
+function pay(n){if(G.coins<n){toast(tr("noCoins"));return false}G.coins-=n;return true}
+function buyPaint(i){if(!G.owned.includes(i)){if(!pay(PAINTS[i][1]))return;G.owned.push(i)}G.pi=i;setPaint();garageUI()}
+function buyUp(k){if(G[k]>=5){toast(tr("max"));return}if(!pay(upCost(G[k])))return;G[k]++;garageUI()}
+function repair(){const c=repCost();if(c<=0)return;if(!pay(c))return;G.hp=100;toast(tr("rep"));garageUI()}
+const camSw=()=>G.cam=(G.cam+1)%3,wxSw=()=>{G.wx=(G.wx+1)%4;if(G.wx===1||G.wx===3)say("rain")},timeSw=()=>{G.t=(G.t>.2&&G.t<.5)?.6:.2;if(G.t>.5)say("night")};
+
+/* ---------- input: ◀ ▶ steer, ▲ forward, ▼ brake then reverse ---------- */
+function hold(id,fn){const b=$(id),set=v=>{fn(v);b.classList.toggle("on",v)};
+ b.addEventListener("pointerdown",e=>{e.preventDefault();b.setPointerCapture(e.pointerId);set(true)});
+ ["pointerup","pointercancel","lostpointercapture"].forEach(ev=>b.addEventListener(ev,()=>set(false)))}
+hold("bU",v=>G.drive=v);hold("bD",v=>G.brake=v);hold("bL",v=>keys.l=v?1:0);hold("bR",v=>keys.r=v?1:0);hold("bW",v=>G.wheel=v);$("bF").addEventListener("pointerdown",e=>{e.preventDefault();doFlip()});
+$("hornB").addEventListener("pointerdown",e=>{e.preventDefault();horn()});
+$("controls").addEventListener("contextmenu",e=>e.preventDefault());
+const KM={ArrowUp:"u",KeyW:"u",ArrowDown:"d",KeyS:"d",ArrowLeft:"l",KeyA:"l",ArrowRight:"r",KeyD:"r"};
+addEventListener("keydown",e=>{if(KM[e.code])keys[KM[e.code]]=1;if(e.code==="Space"){e.preventDefault();horn()}if(e.code==="KeyC")camSw();if(e.code==="KeyE")doFlip();if(e.code==="KeyQ")G.wheel=true;if(e.code==="KeyP")G.pause?resumeG():pauseG()});
+addEventListener("keyup",e=>{if(e.code==="KeyQ")G.wheel=false;if(KM[e.code])keys[KM[e.code]]=0});
+
+/* ---------- physics ---------- */
+function hurt(n){G.hp=Math.max(0,G.hp-n);G.bump=.3;if(G.pass)G.pass.cr=(G.pass.cr||0)+1;pop(['ধপাস!','ইসসস!','ঠাস!','আউচ!'][Math.floor(Math.random()*4)]);buzz(90);tone(90,.3,"sawtooth",.1,40);toast(tr("crash",Math.round(n)));if(G.pass)say("crashT");if(G.hp<=0)setTimeout(()=>toast(tr("wreck")),1500)}
+const AR=["⬆️","↗️","➡️","↘️","⬇️","↙️","⬅️","↖️"];
+const dd=(x,z)=>Math.hypot(x-G.x,z-G.z);
+function step(dt){if(G.over)return;
+ if(G.race){const R=G.race;if(R.cd>0){R.cd-=dt;G.speed=0;if(R.cd<=0){toast('🏁 GO!');bell()}return}R.t+=dt;if(!R.done&&G.z<=-FIN){raceEnd();return}for(const a of raceAI){if(a.ft==null){a.z-=a.v*dt*(a.z<G.z-25?.9:a.z>G.z+25?1.12:1);a.m.position.set(a.x,0,a.z);if(a.z<=-FIN)a.ft=R.t}}}
+ const maxS=(15+G.spd*2)*(G.hp<=0?.5:1)*(G.x2.dec.includes('tesla')?1.2:1);
+ const dr=G.drive||keys.u,br=G.brake||keys.d;
+ if(dr)G.speed+=(G.speed<0?24:8.5)*dt;
+ else if(br){if(G.speed>0)G.speed=Math.max(0,G.speed-24*dt);else G.speed-=6*dt}
+ else if(G.speed>0)G.speed=Math.max(0,G.speed-6*dt);
+ else if(G.speed<0)G.speed=Math.min(0,G.speed+6*dt);
+ G.speed=G.speed>maxS?Math.max(maxS,G.speed-8*dt):clamp(G.speed,-4,maxS);
+ const steer=clamp(keys.r-keys.l,-1,1);G.steer=steer;G.h-=steer*1.5*clamp(G.speed/5,-1,1)*dt;
+ const px=G.x,pz=G.z;G.x-=Math.sin(G.h)*G.speed*dt;G.z-=Math.cos(G.h)*G.speed*dt;G.phase+=G.speed*dt*.9;
+ G.cool=Math.max(0,G.cool-dt);G.bump=damp(G.bump,0,6,dt);G.t=(G.t+dt/240)%1;G.runD+=Math.abs(G.speed)*dt;G.dist+=Math.abs(G.speed)*dt;if((G.sv=(G.sv||0)+dt)>8){G.sv=0;save();saveW()}tick1(dt);police(dt);stunts(dt);
+ for(const s of solids){const u=s.userData;if(G.x>u.x0-1.3&&G.x<u.x1+1.3&&G.z>u.z0-1.3&&G.z<u.z1+1.3){G.x=px;G.z=pz;if(Math.abs(G.speed)>4&&G.cool<=0){G.cool=1;hurt(Math.abs(G.speed)*.8)}G.speed*=.2}}
+ if((G.amb=(G.amb==null?15:G.amb)-dt)<=0){G.amb=24+Math.random()*14;say("street")}
+ if(Math.floor(G.phase)!==G.pl){G.pl=Math.floor(G.phase);if(Math.abs(G.speed)>1)tone(170+Math.abs(G.speed)*5,.03,"square",.012)}
+ for(const c of pick){if(c.userData.hit)continue;c.rotation.y+=dt*2.5;
+  if(dd(c.userData.wx,c.userData.wz)<2){c.userData.hit=true;c.visible=false;G.coins++;tone(880,.12,"square",.04,1320);buzz(15);if(Math.random()<.12)say("coin");
+   if(++G.m.prog>=G.m.tgt){const rw=25+G.m.lvl*10;G.coins+=rw;G.m.lvl++;G.m.prog=0;G.m.tgt=5+G.m.lvl*2;toast(tr("md",rw));bell()}}}
+ for(const p of holes){if(p.userData.hit)continue;if(dd(p.userData.wx,p.userData.wz)<1.8){p.userData.hit=true;G.speed*=.55;G.bump=.25;pop('ঝাঁকুনি!');G.x2.hh=(G.x2.hh||0)+1;G.hp=Math.max(0,G.hp-3);buzz(40);if(G.pass)say("hole")}}
+ const ob=(c,x,z)=>{const u=c.userData,lat=u.ax?c.position.z:c.position.x,al=u.ax?c.position.x:c.position.z,ol=u.ax?z:x,oa=u.ax?x:z,gp=(oa-al)*u.dir;return Math.abs(lat-ol)<2.6&&gp>0&&gp<u.len*2+9+u.cur*.9};
+ for(const c of cars){const u=c.userData;let bl=ob(c,G.x,G.z);
+  if(!bl)for(const o of cars)if(o!==c&&o.userData.ax===u.ax&&o.userData.dir===u.dir&&ob(c,o.position.x,o.position.z)){bl=true;break}
+  const rk=Math.round((u.ax?c.position.z:c.position.x)/BLK)*BLK,pp=u.ax?c.position.x:c.position.z,nx=(u.dir>0?Math.ceil(pp/BLK):Math.floor(pp/BLK))*BLK,dis=(nx-pp)*u.dir,cx=u.ax?nx:rk,cz=u.ax?rk:nx,sd=5+u.len+1.5;let wt=false;
+  if(dis>sd-1&&dis<sd+2+u.cur*.5){const pc=(u.ax?Math.abs(G.x-cx):Math.abs(G.z-cz))<5.5&&Math.hypot(G.x-cx,G.z-cz)<14;wt=pc||cars.some(o=>o!==c&&o.userData.ax!==u.ax&&Math.hypot(o.position.x-cx,o.position.z-cz)<(u.ax?16:8))}
+  u.cur=damp(u.cur,bl||wt||u.hold>0?0:u.v,bl||wt?6:3,dt);u.hold=Math.max(0,u.hold-dt);
+  if(u.ax)c.position.x+=u.dir*u.cur*dt;else c.position.z+=u.dir*u.cur*dt;
+  const d=dd(c.position.x,c.position.z),lt=Math.abs(u.ax?G.z-c.position.z:G.x-c.position.x),al=Math.abs(u.ax?G.x-c.position.x:G.z-c.position.z),hit=lt<(u.kind===1||u.kind===3?1.25:u.kind===0?1.05:.85)+1.1&&al<u.len+1.3&&(G.jy||0)<1.5;
+  if(d>180)spawnCar(c);
+  else if(hit&&(u.kind===1||u.kind===3)){gameOver(u.kind);return}
+  else if(G.cool<=0&&hit){const f=Math.min(1,Math.abs(G.speed)/10);G.speed*=.3;G.cool=1.3;u.hold=1.5;hurt(8+10*f)}
+  else if(d<u.len+3&&G.speed>8&&!u.near){u.near=1;G.coins+=2;G.x2.nm=(G.x2.nm||0)+1;pop('ফুস!');toast(tr("near"));if(G.pass)say("nearT")}
+  if(d>25)u.near=0}
+ for(const w of walkers)w.position.x+=Math.sin(performance.now()*5e-4+w.userData.ph)*dt*.25;
+ for(const t of trains){const u=t.userData;u.tm-=dt;if(u.st===0){u.w=u.tm<4?1:0;if(u.tm<=0){u.st=1;u.x=u.x0-40;u.w=1}}else{u.x+=22*dt;if(u.x>u.x0+110){u.st=0;u.tm=10+Math.random()*14;u.x=u.x0-200;u.w=0}else if(Math.abs(G.z-u.wz)<2.6&&Math.abs(G.x-u.x)<9){gameOver(5);return}}t.position.x=u.x-u.x0;const bk=Math.floor(performance.now()/280);u.lm.color.setHex(u.w&&bk%2?0xff2222:0x440000);if(u.w&&bk%2&&bk!==u.bl&&Math.hypot(u.wx-G.x,u.wz-G.z)<45){u.bl=bk;tone(1200,.08,'square',.03)}}
+ let ns=null;for(const s of shops){const q=s.userData;if(Math.hypot(q.wx-G.x,q.wz-G.z)<11){ns=q}}G.nsh=ns?ns.name:'';
+ for(const s of stops){const u=s.userData;u.beam.visible=!u.used&&!G.pass;
+  if(!G.race&&!G.pass&&!u.used&&dd(s.userData.wx,s.userData.wz)<7&&Math.abs(G.speed)<2.5){u.used=true;u.person.visible=false;
+   const mx=Math.round(G.x/BLK)+(Math.random()<.5?-1:1)*(2+(Math.random()*3|0)),mz=Math.round(G.z/BLK)+(Math.random()<.5?-1:1)*(1+(Math.random()*3|0)),X=mx*BLK,Z=mz*BLK;
+   const sp=Math.random()<.35?SP[Math.floor(Math.random()*SP.length)]:null;G.who=sp?sp.n:P[Math.floor(Math.random()*P.length)];G.pass={dx:X,dz:Z,t:0,chat:7,f0:30+dd(X,Z)*.3,sp};dm.position.set(X,15,Z);dm.visible=true;say("board");bell()}}
+ if(G.pass){G.pass.t+=dt;if((G.pass.chat-=dt)<=0){G.pass.chat=9+Math.random()*6;say(G.pass.sp?G.pass.sp.k:"chat")}
+  if(dd(G.pass.dx,G.pass.dz)<9&&Math.abs(G.speed)<2.5){const f=fareNow(),stars=Math.max(1,5-(G.pass.cr||0)-(G.pass.t>150?1:0)),tip=stars>3?(stars-3)*5:0;G.coins+=tip;if(stars===5)G.x2.s5=(G.x2.s5||0)+1;G.coins+=f;G.rep++;G.runT++;if(G.pass.sp)G.x2.sp=(G.x2.sp||0)+1;if(G.x2.dm)G.x2.dm.p[0]++;G.pass=null;dm.visible=false;toast(tr("arrive",f)+" "+"⭐".repeat(stars)+(tip?" +"+tip+"🪙":""));say("arrive");bell();buzz(30)}}
+}
+
+/* ---------- camera / env / hud ---------- */
+const CO=[[0,5,10],[0,2.4,6.5],[0,9,13]];let orbit=0,frame=0;
+function view(dt){
+ const sh=Math.sin(G.h),ch=Math.cos(G.h),as=Math.abs(G.speed);
+ if(G.on){const o=CO[G.cam];camera.position.x=damp(camera.position.x,G.x+sh*o[2],5,dt);camera.position.y=damp(camera.position.y,o[1],5,dt);camera.position.z=damp(camera.position.z,G.z+ch*o[2],5,dt);
+  if(G.bump>.02){camera.position.x+=(Math.random()-.5)*G.bump*.5;camera.position.y+=(Math.random()-.5)*G.bump*.4}camera.fov=damp(camera.fov,60+as*.7,3,dt);camera.updateProjectionMatrix();camera.lookAt(G.x-sh*4,1.6+(G.jy||0)*.6,G.z-ch*4)}
+ else{orbit+=dt*.35;camera.position.set(G.x+Math.sin(orbit)*9,4,G.z+Math.cos(orbit)*9);camera.lookAt(G.x,1.6,G.z);camera.fov=60;camera.updateProjectionMatrix()}
+ RK.position.set(G.x,G.bump+Math.abs(Math.sin(G.phase*2))*.03*Math.min(1,as/6)+(G.jy||0)+.9*Math.sin(G.wh||0),G.z);
+ RK.rotation.order='YXZ';RK.rotation.x=(G.wh||0)+(G.fx||0);RK.rotation.y=G.h;RK.rotation.z=damp(RK.rotation.z,-(G.steer||0)*Math.min(as,10)*.018,5,dt);
+ wheels.forEach(w=>w.rotation.x-=G.speed*dt*2);
+ const pd=as>.3?G.phase*1.2:0;legL.rotation.x=Math.sin(pd)*.8;legR.rotation.x=-Math.sin(pd)*.8;RK.userData.crank.rotation.x=pd;RK.userData.pg.visible=!!G.pass;
+ const wt=G.wx===0?0:G.wx===1?.5:G.wx===3?.95:.75;G.wv=damp(G.wv,wt,1.5,dt);
+ const day=skyAt(G.t);M.road.color.set(0x34383b).lerp(WETC,G.wv);SH.opacity=.08+.22*day*(1-G.wv*.6);G.fl=Math.max(0,(G.fl||0)-dt*3);if(G.wx===3&&G.on&&Math.random()<dt*.12){G.fl=1;setTimeout(()=>tone(55,.7,'sawtooth',.1,25),500)}sky.lerp(grey.clone().multiplyScalar(.35+.65*day),G.wv);
+ if(G.fl>0)sky.lerp(WHC,G.fl*.35);scene.background=sky;scene.fog.color.copy(sky);
+ const fn=G.wx===2?10:G.wx===1?25:G.wx===3?18:55,ff=G.wx===2?70:G.wx===1?110:G.wx===3?85:150;
+ scene.fog.near=damp(scene.fog.near,fn,1.5,dt);scene.fog.far=damp(scene.fog.far,ff,1.5,dt);
+ hemi.intensity=.25+day*.75*(1-G.wv*.3)+(G.fl||0)*1.2;sun.intensity=day*.8*(1-G.wv*.5);
+ RK.userData.lamp.intensity=Math.max(0,.9-day)*2;
+ stars.material.opacity=clamp((.5-day)*2.5,0,1)*(1-G.wv);stars.position.copy(camera.position);
+ rain.visible=G.wx===1||G.wx===3;puff(dt);
+ if(rain.visible){rain.position.set(G.x,0,G.z-10);const a=rainG.attributes.position;for(let i=0;i<400;i++){let y=a.array[i*3+1]-(G.wx===3?55:32)*dt;if(y<0)y+=25;a.array[i*3+1]=y}a.needsUpdate=true}
+ for(const b of bobs)b.position.y=b.userData.y+Math.sin(performance.now()*.002+b.position.x)*.08;
+}
+function hud(){
+ $("speed").textContent=(G.speed<-.2?"R ":"")+Math.round(Math.abs(G.speed)*3.6)+" km/h";$("dist").textContent=Math.round(G.x)+", "+Math.round(G.z);
+ $("coins").textContent=G.coins;$("rep").textContent=G.rep;
+ const ci=Math.floor(G.x/BLK),cj=Math.floor(G.z/BLK),ar=areaName(ci,cj,lang),kx=Math.round(G.x/BLK),kz=Math.round(G.z/BLK),dX=Math.abs(G.x-kx*BLK),dZ=Math.abs(G.z-kz*BLK),sn=dX<5&&dX<=dZ?stName(0,kx,lang):dZ<5?stName(1,kz,lang):'';
+ if(ar!==G.ar){G.ar=ar;if(G.on)toast('📍 '+ar)}
+ $('loc').textContent='📍 '+ar+(sn?' · '+sn:'')+(G.nsh?' 🏪 '+G.nsh:'');
+ $("hpb").style.width=G.hp+"%";
+ const h=Math.floor((G.t*24+6)%24);G.rush=(h>=8&&h<10)||(h>=16&&h<19);if(h!==G.hrz){G.hrz=h;const e=EV[h];if(e&&G.on)toast(e[lang==='bn'?0:1])}$("wx").textContent=tr("w"+G.wx)+" 🕒 "+(h<10?"0":"")+h+":00";
+ $("mis").textContent=tr("mc",G.m.tgt-G.m.prog);
+ if(G.pass){const fx=-Math.sin(G.h),fz=-Math.cos(G.h),vx=G.pass.dx-G.x,vz=G.pass.dz-G.z,rel=Math.atan2(fx*vz-fz*vx,fx*vx+fz*vz),k=((Math.round(rel/(Math.PI/4))%8)+8)%8;
+  $("pas").textContent="👥 "+AR[k]+" "+tr("pgo",Math.round(Math.hypot(vx,vz)),fareNow())+(G.pass.sp&&G.pass.t<G.pass.sp.lim?" ⏱"+Math.ceil(G.pass.sp.lim-G.pass.t)+"s":"")}
+ else $("pas").textContent="👥 "+tr("pnone");if(G.race){const R=G.race,rk=1+raceAI.filter(a=>a.z<G.z).length;$('pas').textContent=R.cd>0?'🏁 '+Math.ceil(R.cd):'🏁 #'+rk+' · '+Math.max(0,Math.round(G.z+FIN))+' m · '+R.t.toFixed(1)+'s'}}
+const mm=$("minimap").getContext("2d");
+function mini(){mm.clearRect(0,0,168,168);const sc=.9,P=(x,z)=>[84+(x-G.x)*sc,84+(z-G.z)*sc];
+ mm.strokeStyle="#888";mm.lineWidth=9*sc;
+ for(let k=Math.floor((G.x-95)/BLK);k<=Math.ceil((G.x+95)/BLK);k++){const x=P(k*BLK,0)[0];mm.beginPath();mm.moveTo(x,0);mm.lineTo(x,168);mm.stroke()}
+ for(let k=Math.floor((G.z-95)/BLK);k<=Math.ceil((G.z+95)/BLK);k++){const y=P(0,k*BLK)[1];mm.beginPath();mm.moveTo(0,y);mm.lineTo(168,y);mm.stroke()}
+ mm.fillStyle="#e5484d";for(const c of cars){const[x,y]=P(c.position.x,c.position.z);mm.fillRect(x-3,y-3,6,6)}
+ mm.fillStyle="#ffd43b";for(const s of stops)if(s.userData.beam.visible){const[x,y]=P(s.userData.wx,s.userData.wz);mm.beginPath();mm.arc(x,y,4,0,7);mm.fill()}
+ if(G.pass){const[x,y]=P(G.pass.dx,G.pass.dz);mm.fillStyle="#40e070";mm.beginPath();mm.arc(clamp(x,8,160),clamp(y,8,160),7,0,7);mm.fill()}
+ mm.save();mm.translate(84,84);mm.rotate(-G.h);mm.fillStyle="#fff";mm.beginPath();mm.moveTo(0,-9);mm.lineTo(6,6);mm.lineTo(-6,6);mm.fill();mm.restore()}
+
+/* ---------- loop ---------- */
+let last=performance.now(),acc=0,fc=0,ft=0;
+function loop(now){requestAnimationFrame(loop);
+ const dt=Math.min((now-last)/1000,.1);last=now;
+ if(G.on&&!G.pause&&!G.garage&&!pq.matches){acc+=dt;let n=0;while(acc>=1/60&&n++<5){step(1/60);acc-=1/60}if(n>=5)acc=0;updateWorld();if(!(frame%3))hud();if(!(frame%4))mini()}
+ else if(!G.on){G.t=(G.t+dt/240)%1}
+ if(G.on)ambient(dt);view(dt);frame++;
+ ft+=dt;fc++;if(ft>=2){const f=fc/ft;if(f<28&&pr>.8){pr-=.15;renderer.setPixelRatio(pr)}else if(f>57&&pr<Math.min(devicePixelRatio,prMax())){pr+=.1;renderer.setPixelRatio(pr)}ft=fc=0}
+ renderer.render(scene,camera)}
+function fit(){orient();camera.aspect=VW()/VH();camera.updateProjectionMatrix();renderer.setSize(VW(),VH())}
+addEventListener("resize",fit);addEventListener("orientationchange",()=>{setTimeout(fit,100);setTimeout(fit,400)});
+document.addEventListener("visibilitychange",()=>{if(document.hidden){saveW();if(G.on&&!G.pause&&!G.garage)pauseG()}});
+loadW();applySet();buildRickshaw();buildDeco();setPaint();updateWorld(true);applyLang();hud();requestAnimationFrame(loop);
+</script>
+</body>
+</html>
